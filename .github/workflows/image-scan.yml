@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Fasti BPM contributors
+
+# Scans the published container images for known vulnerabilities with Trivy: every week the
+# tags still supported (the newest release of each 1.x line, which gets security fixes until
+# 2027-12-31), and the image of a release right after it was pushed (release.yml calls this
+# workflow). Findings go to the code scanning alerts of the repository and to the summary of
+# the run; a finding does not fail the run, since a new vulnerability of the base image would
+# otherwise block a release that fixes something else.
+name: image-scan
+
+on:
+  schedule:
+    # Tuesdays, 04:30 UTC
+    - cron: '30 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Comma-separated image tags to scan (default: the supported lines)'
+        required: false
+  workflow_call:
+    inputs:
+      tags:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SUPPORTED: 'latest,1.3,1.2,1.1,1.0'
+
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.tags.outputs.tags }}
+    steps:
+      - id: tags
+        env:
+          REQUESTED: ${{ inputs.tags }}
+        run: |
+          tags="${REQUESTED:-$SUPPORTED}"
+          echo "tags=$(echo "$tags" | tr -d ' ' | jq -R -c 'split(",") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+
+  scan:
+    needs: tags
+    name: Scan ${{ matrix.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.tags.outputs.tags) }}
+    env:
+      IMAGE: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}/fasti-bpm:${{ matrix.tag }}
+    steps:
+      - name: Scan the image (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: sarif
+          output: trivy.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+      - name: Report the findings
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: trivy.sarif
+          category: image-${{ matrix.tag }}
+      - name: Summary
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: table
+          output: trivy.txt
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+          skip-setup-trivy: true
+      - name: Write the summary
+        run: |
+          {
+            echo "### ${IMAGE}"
+            echo '```'
+            cat trivy.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

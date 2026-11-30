@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Fasti BPM contributors
+
+# The engine features of Fasti (audit trail, absence, workload, analytics, four-eyes, identity)
+# use SQL written by hand. The build runs their tests on H2 only; this workflow runs them on the
+# databases Fasti supports: PostgreSQL and MariaDB with every change, SQL Server, Oracle and Db2
+# once a week (their containers take minutes to start) and on demand.
+name: databases
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays, 03:30 UTC
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: databases-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  MAVEN_OPTS: -Xmx3g
+  # the tests of the Fasti packages of the engine; the engine tests of Camunda 7.24 are not
+  # repeated here
+  FASTI_TESTS: 'dev/fasti/**/*Test'
+
+jobs:
+  database:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PostgreSQL 17
+            db: postgres
+            profile: postgresql
+            url: jdbc:postgresql://localhost:5432/fasti
+            weekly: false
+          - name: MariaDB 11.4
+            db: mariadb
+            profile: mysql
+            url: jdbc:mysql://localhost:3306/fasti?sendFractionalSeconds=false
+            weekly: false
+          - name: SQL Server 2022
+            db: sqlserver
+            profile: sqlserver
+            url: jdbc:sqlserver://localhost:1433;databaseName=fasti;encrypt=false
+            weekly: true
+          - name: Oracle Free 23
+            db: oracle
+            profile: oracle
+            url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
+            weekly: true
+          - name: Db2 12.1
+            db: db2
+            profile: db2
+            url: jdbc:db2://localhost:50000/fasti
+            weekly: true
+    steps:
+      - id: run
+        name: Decide whether this database runs now
+        env:
+          WEEKLY: ${{ matrix.weekly }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$WEEKLY" = "true" ] && [ "$EVENT" != "schedule" ] && [ "$EVENT" != "workflow_dispatch" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${{ matrix.name }} runs weekly and on demand only"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.run.outputs.run == 'true'
+        with:
+          persist-credentials: false
+      - name: Start the database
+        if: steps.run.outputs.run == 'true'
+        env:
+          DB: ${{ matrix.db }}
+        # throwaway containers of this job; the passwords protect nothing
+        run: |
+          set -euo pipefail
+          wait_for() {
+            for _ in $(seq 1 180); do
+              if eval "$1" >/dev/null 2>&1; then return 0; fi
+              sleep 5
+            done
+            docker logs db | tail -50
+            return 1
+          }
+          case "$DB" in
+            postgres)
+              docker run -d --name db -p 5432:5432 -e POSTGRES_USER=fasti -e POSTGRES_PASSWORD=fasti \
+                -e POSTGRES_DB=fasti postgres:17
+              wait_for "docker exec db pg_isready -U fasti -d fasti"
+              ;;
+            mariadb)
+              # READ COMMITTED, as Camunda 7 asks for MySQL and MariaDB
+              docker run -d --name db -p 3306:3306 -e MARIADB_USER=fasti -e MARIADB_PASSWORD=fasti \
+                -e MARIADB_DATABASE=fasti -e MARIADB_ROOT_PASSWORD=root mariadb:11.4 \
+                --transaction-isolation=READ-COMMITTED --character-set-server=utf8mb4 --collation-server=utf8mb4_bin
+              wait_for "docker exec db healthcheck.sh --connect --innodb_initialized"
+              ;;
+            sqlserver)
+              docker run -d --name db -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Fasti-Passw0rd' \
+                mcr.microsoft.com/mssql/server:2022-latest
+              sql() { docker exec db /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P 'Fasti-Passw0rd' -Q "$1"; }
+              wait_for "sql 'select 1'"
+              sql "create database fasti"
+              # snapshot isolation, as Camunda 7 asks for SQL Server
+              sql "alter database fasti set allow_snapshot_isolation on; alter database fasti set read_committed_snapshot on"
+              sql "create login fasti with password = 'Fasti-Passw0rd', check_policy = off; use fasti; create user fasti for login fasti; alter role db_owner add member fasti"
+              ;;
+            oracle)
+              docker run -d --name db -p 1521:1521 -e ORACLE_PASSWORD=fasti -e APP_USER=fasti \
+                -e APP_USER_PASSWORD=fasti gvenzl/oracle-free:23-slim
+              wait_for "docker logs db 2>&1 | grep -q 'DATABASE IS READY TO USE'"
+              ;;
+            db2)
+              docker run -d --name db --privileged -p 50000:50000 -e LICENSE=accept -e DB2INSTANCE=db2inst1 \
+                -e DB2INST1_PASSWORD=fasti -e DBNAME=fasti icr.io/db2_community/db2:12.1.2.0
+              wait_for "docker logs db 2>&1 | grep -q 'Setup has completed'"
+              # without these, the engine's update of ACT_HI_TASKINST.REMOVAL_TIME_ deadlocks
+              # (docs/install-docker.md, Db2)
+              docker exec db su - db2inst1 -c "db2set DB2_EVALUNCOMMITTED=ON DB2_SKIPINSERTED=ON DB2_SKIPDELETED=ON && db2stop force && db2start"
+              ;;
+          esac
+      - uses: ./.github/actions/setup-maven
+        if: steps.run.outputs.run == 'true'
+        with:
+          java-version: '21'
+      - name: Run the tests of the engine features on the database
+        if: steps.run.outputs.run == 'true'
+        env:
+          PROFILE: ${{ matrix.profile }}
+          URL: ${{ matrix.url }}
+          # Db2 has no user fasti: its instance owner is the test user
+          DB_USER: ${{ matrix.db == 'db2' && 'db2inst1' || 'fasti' }}
+          DB_PASSWORD: ${{ matrix.db == 'sqlserver' && 'Fasti-Passw0rd' || 'fasti' }}
+        run: >-
+          ./mvnw -B -ntp -fae package -pl engine -am -P "database,${PROFILE}"
+          -Dmaven.javadoc.skip=true
+          "-Dtest=${FASTI_TESTS}" -Dsurefire.failIfNoSpecifiedTests=false
+          "-Ddatabase.url=${URL}" "-Ddatabase.username=${DB_USER}" "-Ddatabase.password=${DB_PASSWORD}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && steps.run.outputs.run == 'true'
+        with:
+          name: surefire-${{ matrix.db }}
+          path: engine/target/surefire-reports
+          retention-days: 7

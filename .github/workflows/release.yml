@@ -68,6 +68,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     # one image job at a time over all tags: "latest" is decided and pushed inside it, so two
     # releases that run at the same time cannot move it in the wrong order
     concurrency:
@@ -181,6 +183,16 @@ jobs:
           name: sbom
           path: fasti-bpm.spdx.json
           retention-days: 7
+
+  # known vulnerabilities of the image just pushed (code scanning alerts and the run summary)
+  scan:
+    needs: image
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/image-scan.yml
+    with:
+      tags: ${{ needs.image.outputs.version }}
 
   draft-release:
     needs: image

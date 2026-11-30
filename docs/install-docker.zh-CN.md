@@ -32,7 +32,7 @@ docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
 docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
-标签：`1.3.2`（指定的确切发行版本）、`1.3`（1.3 的最新补丁版本）和 `latest`（最近发布的版本）。镜像使用
+标签：`1.3.2`（指定的确切发行版本）、`1.3`（1.3 的最新补丁版本）和 `latest`（版本号最高的发行版本：较旧系列的维护版本，例如 1.3.0 之后的 1.2.4，不会移动它；预发布版本永远不会获得它）。镜像使用
 cosign 签名（无密钥，GitHub OIDC），并附带 SBOM 和来源证明。从 1.0.1 起，签名采用 cosign 3 的 Sigstore
 bundle 格式；1.0.0 镜像带有旧版 cosign 2 格式的签名。
 

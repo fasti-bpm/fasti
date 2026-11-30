@@ -32,8 +32,8 @@ docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
 docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
-タグ：`1.3.2`（そのリリースを厳密に指定）、`1.3`（1.3 の最新パッチリリース）、`latest`（最後に公開された
-リリース）。イメージは cosign（キーレス、GitHub OIDC）で署名されており、SBOM と来歴証明が付属しています。
+タグ：`1.3.2`（そのリリースを厳密に指定）、`1.3`（1.3 の最新パッチリリース）、`latest`（バージョン番号が
+最も大きいリリース。1.3.0 の後の 1.2.4 のような古い系列の保守リリースでは移動せず、プレリリースには付きません）。イメージは cosign（キーレス、GitHub OIDC）で署名されており、SBOM と来歴証明が付属しています。
 1.0.1 以降の署名は cosign 3 の Sigstore バンドル形式です。1.0.0 のイメージには旧来の cosign 2 形式の署名が付いています。
 
 ソースからイメージをビルドすることもできます（JDK 17+ と、Maven

@@ -33,8 +33,9 @@ docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
 docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
-Tag: `1.3.2` (rilis tersebut secara spesifik), `1.3` (rilis patch terbaru dari 1.3), dan `latest` (rilis yang
-terakhir dipublikasikan). Image ditandatangani dengan cosign (tanpa kunci, GitHub OIDC) dan dilengkapi SBOM serta
+Tag: `1.3.2` (rilis tersebut secara spesifik), `1.3` (rilis patch terbaru dari 1.3), dan `latest` (rilis dengan
+nomor versi tertinggi: rilis pemeliharaan dari lini lama, seperti 1.2.4 setelah 1.3.0, tidak memindahkannya,
+dan pra-rilis tidak pernah mendapatkannya). Image ditandatangani dengan cosign (tanpa kunci, GitHub OIDC) dan dilengkapi SBOM serta
 atestasi asal-usul. Sejak 1.0.1, tanda tangan menggunakan format Sigstore bundle dari cosign 3; image 1.0.0
 memiliki tanda tangan dalam format cosign 2 yang lebih lama.
 

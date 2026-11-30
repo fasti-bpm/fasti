@@ -34,7 +34,8 @@ docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
 Tags: `1.3.2` (exatamente essa versão), `1.3` (versão de correção mais recente da série 1.3) e `latest` (a versão
-publicada mais recentemente). A imagem é assinada com cosign (sem chave, GitHub OIDC) e inclui uma SBOM e uma
+com o número mais alto: uma versão de manutenção de uma linha anterior, como 1.2.4 depois de 1.3.0, não o
+move, e versões prévias nunca o recebem). A imagem é assinada com cosign (sem chave, GitHub OIDC) e inclui uma SBOM e uma
 atestação de proveniência. A partir da 1.0.1, a assinatura está no formato Sigstore bundle do cosign 3; a imagem
 1.0.0 tem uma assinatura no formato mais antigo do cosign 2.
 

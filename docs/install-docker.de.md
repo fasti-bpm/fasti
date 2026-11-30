@@ -33,8 +33,9 @@ docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
 docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
-Tags: `1.3.2` (genau diese Version), `1.3` (neueste Patch-Version von 1.3) und `latest` (die zuletzt
-veröffentlichte Version). Das Image ist mit cosign signiert (schlüssellos, GitHub OIDC) und enthält
+Tags: `1.3.2` (genau diese Version), `1.3` (neueste Patch-Version von 1.3) und `latest` (die höchste
+Versionsnummer: eine Wartungsversion einer älteren Linie, etwa 1.2.4 nach 1.3.0, verschiebt es nicht,
+und Vorabversionen bekommen es nie). Das Image ist mit cosign signiert (schlüssellos, GitHub OIDC) und enthält
 eine SBOM sowie einen Herkunftsnachweis. Ab 1.0.1 liegt die Signatur im Sigstore-Bundle-Format von
 cosign 3 vor; das Image 1.0.0 trägt eine Signatur im älteren Format von cosign 2.
 

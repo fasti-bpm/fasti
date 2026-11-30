@@ -53,6 +53,14 @@ registration của Spring Security (`spring.security.oauth2.client.*`). Trên **
   thuật toán bất đối xứng (`rest.jws-algorithms`, mặc định `RS256`); kiểm tra `iss`, `aud`,
   `exp`, `nbf`. Trên Run cần thêm `camunda.bpm.run.auth.enabled=true`. Cookie phiên của
   trình duyệt không bao giờ xác thực được `/engine-rest`.
+- **Một user id cho đăng nhập web và bearer token:** đăng nhập web lấy user id từ
+  `user-name-attribute` của provider, bearer token lấy từ `rest.user-id-claim` (mặc định `sub`).
+  Dùng cùng một claim cho cả hai (ví dụ `preferred_username`): nếu khác nhau, một người có hai id,
+  và kiểm soát bốn mắt, việc giao công việc và phân quyền thấy hai người. Từ 1.3.2, lúc khởi động
+  có cảnh báo nêu hai claim khi chúng khác nhau. Từ 1.3.3, token có claim viết id khác với người
+  dùng đã lưu (`JOHN` và `john`, với kho định danh không phân biệt hoa thường) chạy dưới id đã lưu,
+  như khi đăng nhập bằng mật khẩu; khi engine đọc người dùng từ chính token (identity provider mặc
+  định ở trên), claim là id.
 
 Ví dụ Keycloak (`configuration/default.yml` của Run):
 

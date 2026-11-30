@@ -53,6 +53,15 @@ Spring Security client registration (`spring.security.oauth2.client.*`). For **T
   issuer's JWKS with asymmetric algorithms only (`rest.jws-algorithms`, default `RS256`), and
   `iss`, `aud`, `exp`, `nbf` are validated. Run also needs `camunda.bpm.run.auth.enabled=true`.
   A browser session cookie never authenticates `/engine-rest`.
+- **One user id for the web login and bearer tokens:** the web login takes the user id from
+  `user-name-attribute` of the provider, a bearer token from `rest.user-id-claim` (default `sub`).
+  Use the same claim for both (for example `preferred_username`): with different claims one
+  person has two ids, and the four-eyes control, task assignment and authorizations see two
+  people. Since 1.3.2 a warning at startup names the two claims when they differ. Since 1.3.3 a
+  token whose claim spells the id differently from the stored user (`JOHN` and `john`, with an
+  identity store that ignores case) acts as the stored id, as a password login does; where the
+  engine reads users from the token itself (the default identity provider above), the claim is
+  the id.
 
 Keycloak example (`configuration/default.yml` of Run):
 

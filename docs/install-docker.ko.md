@@ -32,7 +32,8 @@ docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
 docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 ```
 
-태그: `1.3.2`(해당 릴리스 지정), `1.3`(1.3의 최신 패치 릴리스) 및 `latest`(가장 최근에 게시된 릴리스).
+태그: `1.3.2`(해당 릴리스 지정), `1.3`(1.3의 최신 패치 릴리스) 및 `latest`(버전 번호가 가장 높은 릴리스.
+1.3.0 이후의 1.2.4처럼 이전 라인의 유지보수 릴리스는 이 태그를 옮기지 않으며, 프리릴리스에는 붙지 않습니다).
 이미지는 cosign으로 서명되며(키리스, GitHub OIDC), SBOM과 출처 증명을 포함합니다. 1.0.1부터 서명은
 cosign 3의 Sigstore 번들 형식이며, 1.0.0 이미지에는 이전 cosign 2 형식의 서명이 붙어 있습니다.
 

@@ -47,7 +47,8 @@ The REST API tests run with Jersey by default; the RESTEasy profile (`-Presteasy
 setup. The starter integration tests:
 
 ```shell
-./mvnw install -DskipTests -P 'integration-test-spring-boot-starter,!frontend-next-tests' -pl spring-boot-starter -am -amd
+modules=$(find spring-boot-starter -name pom.xml -not -path '*/target/*' -exec dirname {} \; | paste -sd, -)
+./mvnw install -DskipTests -P 'integration-test-spring-boot-starter,!frontend-next-tests' -pl "$modules" -am
 ./mvnw verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
 ```
 

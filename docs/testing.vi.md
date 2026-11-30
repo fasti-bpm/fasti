@@ -47,7 +47,8 @@ Test REST API mặc định chạy với Jersey; profile RESTEasy (`-Presteasy`)
 tích hợp của starter:
 
 ```shell
-./mvnw install -DskipTests -P 'integration-test-spring-boot-starter,!frontend-next-tests' -pl spring-boot-starter -am -amd
+modules=$(find spring-boot-starter -name pom.xml -not -path '*/target/*' -exec dirname {} \; | paste -sd, -)
+./mvnw install -DskipTests -P 'integration-test-spring-boot-starter,!frontend-next-tests' -pl "$modules" -am
 ./mvnw verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
 ```
 

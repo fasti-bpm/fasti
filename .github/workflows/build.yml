@@ -50,6 +50,15 @@ jobs:
       # The web UI unit tests run in the frontend job, so their Maven profile is off here.
       - name: Build and test
         run: ./mvnw -B -ntp -fae verify -P '!frontend-next-tests'
+      # every third-party jar of Run and the Tomcat bundle must be in the license book, in the
+      # version shipped (distro/license-book/check-license-book.py)
+      - name: Check the license book
+        if: matrix.java == '21'
+        run: >-
+          python3 distro/license-book/check-license-book.py
+          distro/license-book/src/main/resources/license-book.txt
+          distro/run/distro/target/fasti-bpm-run-*.zip
+          distro/tomcat/distro/target/fasti-bpm-tomcat-*.zip
       # Only main saves the local repository (once, from the Java 21 build, which resolves
       # the most); pull requests and the other jobs restore the newest entry of main.
       - name: Save the local Maven repository

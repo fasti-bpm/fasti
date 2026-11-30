@@ -1,7 +1,7 @@
 License Book for Fasti BPM Platform 1.3.2
 
 This is a license book. It contains licensing information for third-party libraries which are used in this release of Fasti BPM Platform 1.3.2
-(Document generated on: 2025-09-29; lists of third-party Java and JavaScript libraries updated on: 2026-11-15)
+(Document generated on: 2025-09-29; lists of third-party Java and JavaScript libraries updated on: 2026-11-30)
 
 Introduction
 This Licensing Information document is a part of the program documentation and is intended to help you understand the license terms and copyright for third-party libraries associated with the Fasti BPM Platform software.
@@ -1288,6 +1288,12 @@ Copyright: 2008 Google Inc.
 Licensed under Apache 2.0
 
 ===========================================================================================
+com.google.code.gson:gson:jar:2.14.0
+https://github.com/google/gson/
+Copyright: 2008 Google Inc.
+Licensed under Apache 2.0
+
+===========================================================================================
 com.google.code.gson:gson:jar:2.15.0
 https://github.com/google/gson/
 Copyright: 2008 Google Inc.
@@ -1343,8 +1349,8 @@ Copyright (c) 2014 Li Haoyi (haoyi.sg@gmail.com)
 Licensed under MIT
 
 ===========================================================================================
-com.networknt:json-schema-validator:jar:3.0.6
-https://github.com/networknt/json-schema-validator/tree/3.0.6
+com.networknt:json-schema-validator:jar:3.0.8
+https://github.com/networknt/json-schema-validator/tree/3.0.8
 
 Copyright (c) 2016 Network New Technologies Inc.
 Licensed under Apache 2.0
@@ -1368,7 +1374,7 @@ Copyright: 2012 - 2026, Connect2id Ltd.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.nimbusds:oauth2-oidc-sdk:jar:11.38.2
+com.nimbusds:oauth2-oidc-sdk:jar:11.39
 https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions
 Copyright (c) Connect2id Ltd., 2012 - 2023
 Licensed under Apache 2.0
@@ -1377,6 +1383,21 @@ Licensed under Apache 2.0
 com.sun.activation:jakarta.activation:jar:1.2.2
 https://github.com/eclipse-ee4j/jaf/tree/1.2.2/activation
 Copyright (c) 2018 Oracle and/or its affiliates. All rights reserved
+Licensed under EDL 1.0
+
+===========================================================================================
+com.sun.activation:javax.activation:jar:1.2.0
+https://github.com/javaee/activation
+Licensed under CDDL 1.1
+
+===========================================================================================
+com.sun.istack:istack-commons-runtime:jar:3.0.12
+https://github.com/eclipse-ee4j/jaxb-istack-commons
+Licensed under EDL 1.0
+
+===========================================================================================
+com.sun.istack:istack-commons-runtime:jar:4.1.2
+https://github.com/eclipse-ee4j/jaxb-istack-commons
 Licensed under EDL 1.0
 
 ===========================================================================================
@@ -1999,8 +2020,8 @@ The Apache Software Foundation (https://www.apache.org/).
 Licensed under Apache 2.0
 
 ===========================================================================================
-commons-io:commons-io:jar:2.17.0
-https://github.com/apache/commons-io/tree/rel/commons-io-2.17.0
+commons-io:commons-io:jar:2.22.0
+https://github.com/apache/commons-io/tree/rel/commons-io-2.22.0
 
 Apache Commons IO
 Copyright 2002-2024 The Apache Software Foundation
@@ -2130,6 +2151,16 @@ package in the Spring Framework library, distributed by VMware, Inc:
   * Copyright 2002-2019 the original author or authors.
   * License: Apache License v2.0
   * Homepage: https://spring.io/projects/spring-framework
+Licensed under Apache 2.0
+
+===========================================================================================
+io.micrometer:micrometer-core:jar:1.17.2
+https://github.com/micrometer-metrics/micrometer
+Licensed under Apache 2.0
+
+===========================================================================================
+io.micrometer:micrometer-jakarta9:jar:1.17.2
+https://github.com/micrometer-metrics/micrometer
 Licensed under Apache 2.0
 
 ===========================================================================================
@@ -2895,7 +2926,7 @@ http://java.net/projects/jsr222/sources/svn/show/branches/jaxb-2_2
 Licensed under CDDL 1.1
 
 ===========================================================================================
-joda-time:joda-time:jar:2.12.5
+joda-time:joda-time:jar:2.15.1
 https://github.com/JodaOrg/joda-time
 =============================================================================
 = NOTICE file corresponding to section 4d of the Apache License Version 2.0 =
@@ -2914,6 +2945,12 @@ Licensed under Apache 2.0
 net.minidev:json-smart:jar:2.6.1
 https://github.com/netplex/json-smart-v2
 Copyright 2011-2024 JSON-SMART authors
+Licensed under Apache 2.0
+
+===========================================================================================
+ognl:ognl:jar:3.4.16
+https://github.com/orphan-oss/ognl
+Embedded in org.mybatis:mybatis
 Licensed under Apache 2.0
 
 ===========================================================================================
@@ -3230,6 +3267,16 @@ Copyright 1999-2025 The Apache Software Foundation
 Licensed under Apache 2.0
 
 ===========================================================================================
+org.apache.tomcat:jakartaee-migration:jar:1.0.13
+https://github.com/apache/tomcat-jakartaee-migration
+Licensed under Apache 2.0
+
+===========================================================================================
+org.camunda.feel:feel-engine:jar:1.19.6
+https://github.com/camunda/feel-scala
+Licensed under Apache 2.0
+
+===========================================================================================
 org.eclipse.angus:angus-activation:jar:1.0.0
 https://github.com/eclipse-ee4j/angus-activation/tree/1.0.0
 Copyright (c) 2018 Oracle and/or its affiliates. All rights reserved.
@@ -3286,6 +3333,11 @@ please check the country's laws, regulations and policies concerning the import,
 possession, or use, and re-export of encryption software, to see if this is
 permitted.
 Licensed under EDL 1.0
+
+===========================================================================================
+org.eclipse.jdt:ecj:jar:4.27
+https://github.com/eclipse-jdt/eclipse.jdt.core
+Licensed under EPL 2.0
 
 ===========================================================================================
 org.freemarker:freemarker:jar:2.3.35
@@ -3966,6 +4018,26 @@ please check the country's laws, regulations and policies concerning the import,
 possession, or use, and re-export of encryption software, to see if this is
 permitted.
 Licensed under EPL 2.0
+
+===========================================================================================
+org.glassfish.jaxb:jaxb-runtime:jar:2.3.9
+https://github.com/eclipse-ee4j/jaxb-ri
+Licensed under EDL 1.0
+
+===========================================================================================
+org.glassfish.jaxb:jaxb-runtime:jar:4.0.9
+https://github.com/eclipse-ee4j/jaxb-ri
+Licensed under EDL 1.0
+
+===========================================================================================
+org.glassfish.jaxb:txw2:jar:2.3.9
+https://github.com/eclipse-ee4j/jaxb-ri
+Licensed under EDL 1.0
+
+===========================================================================================
+org.glassfish.jaxb:txw2:jar:4.0.9
+https://github.com/eclipse-ee4j/jaxb-ri
+Licensed under EDL 1.0
 
 ===========================================================================================
 org.glassfish.jersey.containers:jersey-container-servlet-core:jar:2.48
@@ -5813,12 +5885,12 @@ W3.org documents
 Licensed under EPL 2.0
 
 ===========================================================================================
-org.graalvm.js:js-language:jar:25.0.5.0.3
+org.graalvm.js:js-language:jar:25.0.5.1
 https://github.com/graalvm/graaljs
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.js:js-scriptengine:jar:25.0.5.0.3
+org.graalvm.js:js-scriptengine:jar:25.0.5.1
 https://github.com/graalvm/graaljs
 Copyright (c) 2019, Oracle and/or its affiliates.
 Licensed under UPL
@@ -5834,61 +5906,66 @@ https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.polyglot:polyglot:jar:25.0.5.0.3
+org.graalvm.polyglot:polyglot:jar:25.0.5.1
 https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.regex:regex:jar:25.0.5.0.3
+org.graalvm.regex:regex:jar:25.0.5.1
 https://github.com/oracle/graal
 Copyright (c) 2019, Oracle and/or its affiliates.
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.sdk:collections:jar:25.0.5.0.3
+org.graalvm.sdk:collections:jar:25.0.5.1
 https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.sdk:jniutils:jar:25.0.5.0.3
+org.graalvm.sdk:jniutils:jar:25.0.5.1
 https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.sdk:nativeimage:jar:25.0.5.0.3
+org.graalvm.sdk:nativeimage:jar:25.0.5.1
 https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.sdk:word:jar:25.0.5.0.3
+org.graalvm.sdk:word:jar:25.0.5.1
 https://github.com/oracle/graal
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.shadowed:icu4j:jar:25.0.5.0.3
+org.graalvm.shadowed:icu4j:jar:25.0.5.1
 https://github.com/oracle/graal/tree/master/truffle
 Licensed under Unicode
 
 ===========================================================================================
-org.graalvm.shadowed:xz:jar:25.0.5.0.3
+org.graalvm.shadowed:xz:jar:25.0.5.1
 https://github.com/oracle/graal/tree/master/truffle
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.truffle:truffle-api:jar:25.0.5.0.3
+org.graalvm.truffle:truffle-api:jar:25.0.5.1
 https://github.com/oracle/graal/tree/master/truffle
 Copyright (c) 2019, Oracle and/or its affiliates.
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.truffle:truffle-compiler:jar:25.0.5.0.3
+org.graalvm.truffle:truffle-compiler:jar:25.0.5.1
 https://github.com/oracle/graal/tree/master/truffle
 Licensed under UPL
 
 ===========================================================================================
-org.graalvm.truffle:truffle-runtime:jar:25.0.5.0.3
+org.graalvm.truffle:truffle-runtime:jar:25.0.5.1
 https://github.com/oracle/graal/tree/master/truffle
 Licensed under UPL
+
+===========================================================================================
+org.hdrhistogram:HdrHistogram:jar:2.2.2
+https://github.com/HdrHistogram/HdrHistogram
+Licensed under CC0
 
 ===========================================================================================
 org.hibernate.validator:hibernate-validator:jar:9.1.5.Final
@@ -5927,14 +6004,14 @@ Copyright 2023 Red Hat, Inc.
 Licensed under Apache 2.0
 
 ===========================================================================================
-org.jboss.resteasy:resteasy-core-spi:jar:6.2.3.Final
-https://github.com/resteasy/resteasy/tree/6.2.3.Final/resteasy-core-spi
+org.jboss.resteasy:resteasy-core-spi:jar:6.2.20.Final
+https://github.com/resteasy/resteasy/tree/6.2.20.Final/resteasy-core-spi
 Copyright 2010 Red Hat, Inc.
 Licensed under Apache 2.0
 
 ===========================================================================================
-org.jboss.resteasy:resteasy-core:jar:6.2.3.Final
-https://github.com/resteasy/resteasy/tree/6.2.3.Final//resteasy-core
+org.jboss.resteasy:resteasy-core:jar:6.2.20.Final
+https://github.com/resteasy/resteasy/tree/6.2.20.Final//resteasy-core
 Copyright 2013 Red Hat, Inc., and individual contributors
 Licensed under Apache 2.0
 
@@ -6015,7 +6092,7 @@ Copyright Red Hat
 Licensed under EDL 1.0
 
 ===========================================================================================
-org.jboss:jandex:jar:2.4.3.Final
+org.jboss:jandex:jar:2.4.5.Final
 https://github.com/smallrye/jandex/tree/2.4
 Copyright 2013 Red Hat, Inc., and individual contributors
 Licensed under Apache 2.0
@@ -6122,7 +6199,7 @@ Copyright (c) 2000-2011 INRIA, France Telecom
 Licensed under BSD-3-Clause
 
 ===========================================================================================
-org.ow2.asm:asm:jar:9.9.1
+org.ow2.asm:asm:jar:9.11.1
 https://gitlab.ow2.org/asm/asm/-/tree/ASM_9_9_1
 
 Copyright (c) 2000-2011 INRIA, France Telecom
@@ -6188,6 +6265,16 @@ Copyright (c) 2018, SnakeYAML
 Licensed under Apache 2.0
 
 ===========================================================================================
+org.springframework.boot:spring-boot-actuator-autoconfigure:jar:4.1.2
+https://github.com/spring-projects/spring-boot
+Licensed under Apache 2.0
+
+===========================================================================================
+org.springframework.boot:spring-boot-actuator:jar:4.1.2
+https://github.com/spring-projects/spring-boot
+Licensed under Apache 2.0
+
+===========================================================================================
 org.springframework.boot:spring-boot-autoconfigure:jar:4.1.2
 https://github.com/spring-projects/spring-boot
 Copyright 2012-present the original author or authors.
@@ -6198,6 +6285,11 @@ Copyright (c) 2012-2026 VMware, Inc.
 This product is licensed to you under the Apache License, Version 2.0
 (the "License"). You may not use this product except in compliance with
 the License.
+Licensed under Apache 2.0
+
+===========================================================================================
+org.springframework.boot:spring-boot-health:jar:4.1.2
+https://github.com/spring-projects/spring-boot
 Licensed under Apache 2.0
 
 ===========================================================================================
@@ -6270,6 +6362,16 @@ Copyright (c) 2012-2026 VMware, Inc.
 This product is licensed to you under the Apache License, Version 2.0
 (the "License"). You may not use this product except in compliance with
 the License.
+Licensed under Apache 2.0
+
+===========================================================================================
+org.springframework.boot:spring-boot-micrometer-metrics:jar:4.1.2
+https://github.com/spring-projects/spring-boot
+Licensed under Apache 2.0
+
+===========================================================================================
+org.springframework.boot:spring-boot-micrometer-observation:jar:4.1.2
+https://github.com/spring-projects/spring-boot
 Licensed under Apache 2.0
 
 ===========================================================================================
@@ -6614,6 +6716,11 @@ Licensed under Apache 2.0
 org.springframework.security:spring-security-oauth2-jose:jar:7.1.2
 https://github.com/spring-projects/spring-security
 Copyright 2012-present the original author or authors.
+Licensed under Apache 2.0
+
+===========================================================================================
+org.springframework.security:spring-security-oauth2-resource-server:jar:7.1.2
+https://github.com/spring-projects/spring-security
 Licensed under Apache 2.0
 
 ===========================================================================================
@@ -15879,7 +15986,7 @@ GNU Lesser General Public License version 2.1 (LGPL-2.1). The jar is shipped unm
 separate file and can be replaced by the user (see the LGPL section above). Source:
 https://github.com/mariadb-corporation/mariadb-connector-j
 
-com.microsoft.sqlserver:mssql-jdbc:jar:13.4.0.jre11
+com.microsoft.sqlserver:mssql-jdbc:jar:13.6.2
 https://github.com/microsoft/mssql-jdbc
 MIT License. Copyright (c) Microsoft Corporation.
 

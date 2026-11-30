@@ -207,12 +207,12 @@ camunda.bpm.job-execution:
   max-jobs-per-acquisition: 10
   lock-time-in-millis: 300000
 
-# Limits worth setting on a large database or a cluster (docs/tuning-runtime.md); uncomment and
-# adjust. Each line is a key of its own, so that they do not clash with the blocks above.
+# Limits worth setting on a large database or a cluster (docs/tuning-runtime.md). Each line is a
+# key of its own, so that they do not clash with the blocks above.
 # Seconds after which the database cancels a statement: one runaway query cannot hold a
-# connection and a request thread for good. Keep it above the slowest legitimate statement
-# (reports, history cleanup, large deployments).
-#camunda.bpm.generic-properties.properties.jdbc-statement-timeout: 60
+# connection and a request thread for good. Set (from 1.3.3) well above the slowest legitimate
+# statement (reports, history cleanup, large deployments); lower it once you know yours.
+camunda.bpm.generic-properties.properties.jdbc-statement-timeout: 300
 # Most results one query of a signed-in user (REST API, web UI) may return. A list request
 # without paging (no maxResults) then fails with "An unbound number of results is forbidden!":
 # try the web UI and every REST client before turning it on.

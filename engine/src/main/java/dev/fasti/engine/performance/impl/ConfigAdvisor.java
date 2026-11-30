@@ -182,24 +182,19 @@ public class ConfigAdvisor {
   // queries ///////////////////////////////////////////////////////////////////////////
 
   protected static void queryLimits(ProcessEngineConfigurationImpl configuration, List<String> warnings) {
-    List<String> unset = new ArrayList<>();
     Integer statementTimeout = configuration.getJdbcStatementTimeout();
-    if (statementTimeout == null || statementTimeout <= 0) {
-      unset.add("jdbcStatementTimeout");
-    }
-    if (configuration.getQueryMaxResultsLimit() == Integer.MAX_VALUE) {
-      unset.add("queryMaxResultsLimit");
-    }
-    if (unset.isEmpty()) {
+    if (statementTimeout != null && statementTimeout > 0) {
+      // queryMaxResultsLimit is not asked for: it breaks clients that list without paging, and
+      // whether that is wanted is for the operator to decide (docs/performance.md)
       return;
     }
-    warnings.add(NO_QUERY_LIMITS + " " + String.join(" and ", unset) + (unset.size() == 1 ? " is" : " are") + " not set. "
-        + "Without jdbcStatementTimeout a pathological query (a filter no index serves, a lock wait) runs and holds its "
-        + "connection for as long as it takes; without queryMaxResultsLimit a query of an authenticated user may list "
-        + "without limit. Set them, for example to 60 (seconds) and 2000, after checking that no client asks for more "
-        + "rows in one page (Spring Boot, Run and the container image: "
-        + "camunda.bpm.generic-properties.properties.jdbc-statement-timeout and ...query-max-results-limit). The process "
-        + "analytics have a statement timeout of their own (fasti.analytics.statement-timeout, 120 s).");
+    warnings.add(NO_QUERY_LIMITS + " jdbcStatementTimeout is not set. "
+        + "Without it a pathological query (a filter no index serves, a lock wait) runs and holds its connection for "
+        + "as long as it takes. Set it above the slowest legitimate statement, for example to 300 (seconds) (Spring "
+        + "Boot, Run and the container image: camunda.bpm.generic-properties.properties.jdbc-statement-timeout; "
+        + "production.yml of Run sets 300). queryMaxResultsLimit (...query-max-results-limit) limits how many rows one "
+        + "query of a signed-in user may list, once every client pages. The process analytics have a statement timeout "
+        + "of their own (fasti.analytics.statement-timeout, 120 s).");
   }
 
   // jobs //////////////////////////////////////////////////////////////////////////////

@@ -107,9 +107,9 @@ kind of `AnalyticsBusyException`). The timeout is set on each statement through 
 on every supported database. Java: `ProcessAnalytics.setMaxConcurrent(int)`,
 `setMaxWait(Duration)`, `setStatementTimeout(Duration)` and `setCacheTimeToLive(Duration)`.
 
-The `fasti.analytics.*` properties (and `fasti.workload.cache-ttl`) are read by Fasti Run and the
-container image. An embedded Spring Boot application, Tomcat or WildFly keeps the defaults above
-unless it calls these Java methods at startup.
+The `fasti.analytics.*` properties (and `fasti.workload.cache-ttl`) are read by Fasti Run, the
+container image and, from 1.3.3, any Spring Boot application with the Fasti starter. Tomcat and
+WildFly keep the defaults above unless they call these Java methods at startup.
 
 ## Java
 

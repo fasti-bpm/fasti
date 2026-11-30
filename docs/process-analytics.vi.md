@@ -109,9 +109,9 @@ chọn khoảng thời gian ngắn hơn (Java: `AnalyticsTimeoutException`, mộ
 sở dữ liệu được hỗ trợ. Java: `ProcessAnalytics.setMaxConcurrent(int)`, `setMaxWait(Duration)`,
 `setStatementTimeout(Duration)` và `setCacheTimeToLive(Duration)`.
 
-Các thuộc tính `fasti.analytics.*` (và `fasti.workload.cache-ttl`) chỉ được Fasti Run và image
-container đọc. Ứng dụng Spring Boot nhúng, Tomcat hay WildFly giữ các giá trị mặc định nêu trên,
-trừ khi gọi các phương thức Java này lúc khởi động.
+Các thuộc tính `fasti.analytics.*` (và `fasti.workload.cache-ttl`) được Fasti Run, image container
+và, từ 1.3.3, mọi ứng dụng Spring Boot dùng starter của Fasti đọc. Tomcat và WildFly giữ các giá trị
+mặc định nêu trên, trừ khi gọi các phương thức Java này lúc khởi động.
 
 ## Java
 

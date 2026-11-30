@@ -268,20 +268,14 @@ public class PerformanceAdvisorPluginTest {
 
   @Test
   public void shouldHintAtTheQueryLimitsThatAreNotSet() {
-    List<String> neither = warnings(start(configuration -> { }), ConfigAdvisor.NO_QUERY_LIMITS);
-    assertThat(neither).hasSize(1);
-    assertThat(neither.get(0)).contains("jdbcStatementTimeout and queryMaxResultsLimit are not set")
-        .contains("jdbc-statement-timeout").contains("fasti.analytics.statement-timeout");
+    List<String> none = warnings(start(configuration -> { }), ConfigAdvisor.NO_QUERY_LIMITS);
+    assertThat(none).hasSize(1);
+    assertThat(none.get(0)).contains("jdbcStatementTimeout is not set")
+        .contains("jdbc-statement-timeout").contains("query-max-results-limit").contains("fasti.analytics.statement-timeout");
 
-    List<String> one = warnings(start(configuration -> configuration.setJdbcStatementTimeout(60)),
-        ConfigAdvisor.NO_QUERY_LIMITS);
-    assertThat(one).hasSize(1);
-    assertThat(one.get(0)).contains("queryMaxResultsLimit is not set").doesNotContain("jdbcStatementTimeout and");
-
-    assertThat(warnings(start(configuration -> {
-      configuration.setJdbcStatementTimeout(60);
-      configuration.setQueryMaxResultsLimit(2000);
-    }), ConfigAdvisor.NO_QUERY_LIMITS)).isEmpty();
+    // the statement timeout is enough: production.yml of Run sets it, and starts without a warning
+    assertThat(warnings(start(configuration -> configuration.setJdbcStatementTimeout(300)),
+        ConfigAdvisor.NO_QUERY_LIMITS)).isEmpty();
   }
 
   @Test

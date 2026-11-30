@@ -93,7 +93,15 @@ public class StaticAssetCacheFilter implements Filter {
       chain.doFilter(request, response);
     } else if (isImmutable(request)) {
       response.setHeader("Cache-Control", IMMUTABLE);
-      chain.doFilter(request, new ErrorNotCached(response));
+      try {
+        chain.doFilter(request, new ErrorNotCached(response));
+      } catch (IOException | ServletException | RuntimeException e) {
+        // Fasti: the container answers with an error page: it must not be kept for a year
+        if (!response.isCommitted()) {
+          response.setHeader("Cache-Control", "no-store");
+        }
+        throw e;
+      }
     } else {
       if (request.getRequestURI() != null && NEXT_APP.matcher(request.getRequestURI()).matches()) {
         // index.html and the other pages must be revalidated: they name the current assets

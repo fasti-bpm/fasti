@@ -30,10 +30,11 @@ public class WebDescriptorFilterOrderTest {
 
   protected static final String HEADER_SECURITY_FILTER = "HttpHeaderSecurity";
 
-  /** the descriptors of the Tomcat and WildFly distributions, which ship descriptors of their own */
+  /** the descriptors of the Tomcat, WildFly and JBoss distributions, which ship descriptors of their own */
   public static final List<String> DISTRIBUTION_DESCRIPTOR_FILES = List.of(
       "../../distro/tomcat/webapp-jakarta/src/main/webapp/WEB-INF/web.xml",
-      "../../distro/wildfly/webapp/src/main/webapp/WEB-INF/web.xml");
+      "../../distro/wildfly/webapp/src/main/webapp/WEB-INF/web.xml",
+      "../../distro/jboss/webapp/src/main/webapp/WEB-INF/web.xml");
 
   protected static final String STATIC_ASSET_CACHE_FILTER = "StaticAssetCacheFilter";
 

@@ -62,6 +62,22 @@ public class StaticAssetCacheFilterTest {
   }
 
   @Test
+  public void shouldNotCacheTheErrorPageOfAFailure() throws Exception {
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/app/next/assets/index-bpn4tOkO.js");
+    request.setServletPath("/app/next/assets/index-bpn4tOkO.js");
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    javax.servlet.FilterChain failing = (req, resp) -> {
+      throw new javax.servlet.ServletException("the resource could not be read");
+    };
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> filter.doFilter(request, response, failing))
+        .isInstanceOf(javax.servlet.ServletException.class);
+
+    // the container answers with an error page next: it must not be cached for a year
+    assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
+  }
+
+  @Test
   public void shouldCacheHashedAssetsOfTheNewWebUi() throws Exception {
     assertThat(get("/app/next/assets/index-bpn4tOkO.js", null).getHeader("Cache-Control"))
         .isEqualTo(StaticAssetCacheFilter.IMMUTABLE);

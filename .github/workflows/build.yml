@@ -106,11 +106,13 @@ jobs:
       - uses: ./.github/actions/setup-maven
         with:
           java-version: '21'
-      # every module of the starter (also those of the profile) with the modules they need
+      # the starters with every module they need, installed for the second step, which builds the
+      # modules of the profile (the starters and starter-qa) on top of them
       - name: Build the modules the integration tests need
-        run: |
-          modules=$(find spring-boot-starter -name pom.xml -not -path '*/target/*' -not -path '*/node_modules/*'             -exec dirname {} \; | sort | paste -sd, -)
-          ./mvnw -B -ntp install -DskipTests -P 'integration-test-spring-boot-starter,!frontend-next-tests'             -pl "$modules" -am
+        run: >-
+          ./mvnw -B -ntp install -DskipTests -P '!frontend-next-tests'
+          -pl spring-boot-starter/starter,spring-boot-starter/starter-rest,spring-boot-starter/starter-security,spring-boot-starter/starter-mcp,spring-boot-starter/starter-test,spring-boot-starter/starter-client/spring,spring-boot-starter/starter-client/spring-boot,spring-boot-starter/starter-webapp-core,spring-boot-starter/starter-webapp
+          -am
       - name: Run the integration tests
         run: ./mvnw -B -ntp -fae verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -229,7 +231,7 @@ jobs:
             sleep 2
           done
           curl -fsS -o /dev/null http://localhost:8180/realms/fasti/.well-known/openid-configuration
-          docker run -d --name fasti-sso --network host -e SPRING_APPLICATION_JSON fasti-bpm:ci --webapps --rest
+          docker run -d --name fasti-sso --network host -e SPRING_APPLICATION_JSON fasti-bpm:ci --webapps --rest --oauth2
           for _ in $(seq 1 90); do
             if curl -fsS http://localhost:8080/actuator/health/readiness; then exit 0; fi
             sleep 2

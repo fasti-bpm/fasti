@@ -34,6 +34,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.camunda.bpm.webapp.impl.security.filter.headersec.provider.impl.ContentSecurityPolicyProvider;
 import static org.camunda.bpm.webapp.impl.security.filter.headersec.provider.impl.ContentSecurityPolicyProvider.HEADER_DEFAULT_VALUE;
 import static org.camunda.bpm.webapp.impl.security.filter.headersec.provider.impl.ContentSecurityPolicyProvider.HEADER_NAME;
 import static org.camunda.bpm.webapp.impl.security.filter.headersec.provider.impl.ContentSecurityPolicyProvider.HEADER_NONCE_PLACEHOLDER;
@@ -102,8 +103,11 @@ public class ChangedAppPathIT {
     List<String> contentSecurityPolicyHeaders = response.getHeaders()
         .get(HEADER_NAME);
 
-    String expectedHeaderPattern = HEADER_DEFAULT_VALUE.replace(HEADER_NONCE_PLACEHOLDER, "'nonce-([-_a-zA-Z\\d]*)'");
-    assertThat(contentSecurityPolicyHeaders).anyMatch(val -> val.matches(expectedHeaderPattern));
+    // the classic Tasklist is off by default and leads to the new web UI, which has a policy of its own
+    String nonce = "'nonce-([-_a-zA-Z\\d]*)'";
+    String classic = HEADER_DEFAULT_VALUE.replace(HEADER_NONCE_PLACEHOLDER, nonce);
+    String next = ContentSecurityPolicyProvider.HEADER_NEXT_APP_DEFAULT_VALUE.replace(HEADER_NONCE_PLACEHOLDER, nonce);
+    assertThat(contentSecurityPolicyHeaders).anyMatch(val -> val.matches(classic) || val.matches(next));
   }
 
   @Test

@@ -36,6 +36,9 @@ import org.springframework.test.context.junit4.SpringRunner;
 @SpringBootTest(
     classes = { WebappTestApp.class },
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// a fresh context: a cached one may have lost the static Cockpit runtime delegate when another
+// test class closed its own context (then plugin APIs and pages of the web UI fail)
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.BEFORE_CLASS)
 public class LegacyPathRedirectIT {
 
   @Rule

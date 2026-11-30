@@ -27,6 +27,16 @@ public abstract class AbstractInitialSetupIT {
       + "\"firstName\": \"Initial\", \"lastName\": \"Administrator\", \"email\": \"admin@example.org\"}, "
       + "\"credentials\": {\"password\": \"aSecretPassword\"}}";
 
+  /**
+   * Fasti: the token the setup asks for besides the request itself (InitialSetupToken), set as
+   * the system property it reads, so that the test knows it.
+   */
+  protected static final String SETUP_TOKEN = "initial-setup-token-of-the-tests";
+
+  static {
+    System.setProperty("fasti.setup.token", SETUP_TOKEN);
+  }
+
   @Rule
   public HttpClientRule httpClientRule = new HttpClientRule();
 
@@ -66,6 +76,7 @@ public abstract class AbstractInitialSetupIT {
     headers.put("Cookie", httpClientRule.getSessionCookieValue());
     headers.put("Content-Type", "application/json");
     headers.put("Accept", "application/json");
+    headers.put("X-Fasti-Setup-Token", SETUP_TOKEN);
 
     HttpURLConnection connection = httpClientRule.performPostRequest(
         url("/fasti/api/admin/setup/default/user/create"), headers, INITIAL_USER);

@@ -38,8 +38,8 @@ public class InitialSetupDefaultIT extends AbstractInitialSetupIT {
     // given no administrator is defined
     assertThat(identityService.createUserQuery().count()).isZero();
 
-    // then users are sent to the setup page
-    assertThat(requestTasklist()).endsWith("/fasti/app/admin/default/setup/#/setup");
+    // then users are sent to the setup page (of the new web UI: the classic apps are off by default)
+    assertThat(requestTasklist()).endsWith("/fasti/app/next/default/setup/#/setup");
 
     // when
     int status = createInitialUser();

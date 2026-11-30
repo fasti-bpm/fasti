@@ -4,8 +4,14 @@
   "sslRequired": "none",
   "registrationAllowed": false,
   "groups": [
-    { "name": "fasti-admins", "path": "/fasti-admins" },
-    { "name": "accounting", "path": "/accounting" }
+    {
+      "name": "fasti-admins",
+      "path": "/fasti-admins"
+    },
+    {
+      "name": "accounting",
+      "path": "/accounting"
+    }
   ],
   "users": [
     {
@@ -15,16 +21,39 @@
       "email": "alice@example.org",
       "firstName": "Alice",
       "lastName": "Example",
-      "credentials": [{ "type": "password", "value": "alice-e2e-pass", "temporary": false }],
-      "groups": ["/fasti-admins", "/accounting"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-e2e-pass",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/fasti-admins",
+        "/accounting"
+      ],
       "requiredActions": []
     }
   ],
-  "clientScopes": [
+  "clients": [
     {
-      "name": "fasti-claims",
+      "clientId": "fasti-web",
+      "name": "Fasti BPM",
+      "enabled": true,
       "protocol": "openid-connect",
-      "attributes": { "include.in.token.scope": "false" },
+      "publicClient": false,
+      "secret": "fasti-web-e2e-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8080/*"
+      },
       "protocolMappers": [
         {
           "name": "groups",
@@ -52,22 +81,6 @@
           }
         }
       ]
-    }
-  ],
-  "clients": [
-    {
-      "clientId": "fasti-web",
-      "name": "Fasti BPM",
-      "enabled": true,
-      "protocol": "openid-connect",
-      "publicClient": false,
-      "secret": "fasti-web-e2e-secret",
-      "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:8080/*"],
-      "webOrigins": ["+"],
-      "attributes": { "post.logout.redirect.uris": "http://localhost:8080/*" },
-      "defaultClientScopes": ["basic", "acr", "roles", "web-origins", "profile", "email", "fasti-claims"]
     },
     {
       "clientId": "fasti-cli",
@@ -77,13 +90,41 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "defaultClientScopes": ["basic", "acr", "roles", "web-origins", "profile", "email", "fasti-claims"],
       "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "tenants",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "tenants",
+            "claim.value": "[\"tenant-a\"]",
+            "jsonType.label": "JSON",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
         {
           "name": "audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
-          "config": { "included.custom.audience": "fasti-api", "access.token.claim": "true", "id.token.claim": "false" }
+          "config": {
+            "included.custom.audience": "fasti-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     },
@@ -95,13 +136,41 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "defaultClientScopes": ["basic", "acr", "roles", "web-origins", "profile", "email", "fasti-claims"],
       "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "tenants",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "tenants",
+            "claim.value": "[\"tenant-a\"]",
+            "jsonType.label": "JSON",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
         {
           "name": "audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
-          "config": { "included.custom.audience": "other-api", "access.token.claim": "true", "id.token.claim": "false" }
+          "config": {
+            "included.custom.audience": "other-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     }

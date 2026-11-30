@@ -162,11 +162,11 @@ public class TaskTools {
           result.with("candidateUsers", candidateUsers).with("candidateGroups", candidateGroups);
           if (arguments.bool("includeVariables", true)) {
             int max = support.properties().getMaxVariables();
-            List<Map<String, Object>> variables = ((ProcessEngineConfigurationImpl) support.engine()
+            TaskVariablesCmd.Result variables = ((ProcessEngineConfigurationImpl) support.engine()
                 .getProcessEngineConfiguration()).getCommandExecutorTxRequired()
                 .execute(new TaskVariablesCmd(id, max, support.values()));
-            result.with("variables", ToolSupport.limit(variables, max));
-            if (variables.size() > max) {
+            result.with("variables", variables.variables());
+            if (variables.truncated()) {
               result.with("variablesTruncated", true);
             }
           }

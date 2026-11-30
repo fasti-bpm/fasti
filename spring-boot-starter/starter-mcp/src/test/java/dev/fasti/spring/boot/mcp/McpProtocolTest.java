@@ -266,6 +266,32 @@ class McpProtocolTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
+  void reportsCutTaskVariablesAndNeverAShadowedValue() {
+    // 100 variables of the instance, each hidden by a variable of the task with the same name:
+    // twice the rows of the default maximum (100), so not every name fits into the rows read
+    Map<String, Object> instanceVariables = new java.util.HashMap<>();
+    for (int i = 0; i < 100; i++) {
+      instanceVariables.put(String.format("v%03d", i), "instance");
+    }
+    String processInstanceId = engine.getRuntimeService().startProcessInstanceByKey("mcpProcess", instanceVariables)
+        .getId();
+    String taskId = engine.getTaskService().createTaskQuery().processInstanceId(processInstanceId).singleResult()
+        .getId();
+    Map<String, Object> taskVariables = new java.util.HashMap<>();
+    instanceVariables.keySet().forEach(name -> taskVariables.put(name, "task"));
+    engine.getTaskService().setVariablesLocal(taskId, taskVariables);
+
+    Map<String, Object> task = mcp.callToolOk(CAROL, PASSWORD, "get_task", Map.of("id", taskId));
+
+    List<Map<String, Object>> variables = (List<Map<String, Object>>) task.get("variables");
+    assertThat(task).containsEntry("variablesTruncated", true);
+    assertThat(variables).isNotEmpty().hasSizeLessThan(100);
+    // every value shown is the one the task sees
+    assertThat(variables).extracting(variable -> variable.get("value")).containsOnly("task");
+  }
+
+  @Test
   void enforcesResultLimits() {
     String error = mcp.callToolError(ADMIN, ADMIN_PASSWORD, "list_process_definitions", Map.of("maxResults", 500));
     String unknown = mcp.callToolError(ADMIN, ADMIN_PASSWORD, "list_process_definitions", Map.of("bogus", true));

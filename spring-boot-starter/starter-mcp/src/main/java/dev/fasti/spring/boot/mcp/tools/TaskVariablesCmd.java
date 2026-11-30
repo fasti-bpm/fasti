@@ -41,7 +41,14 @@ import org.camunda.bpm.engine.variable.type.ValueType;
  * page of variables of those scopes with one query that fetches no binary content and
  * deserializes no objects; Java-serialized objects and masked variables are not read.
  */
-public class TaskVariablesCmd implements Command<List<Map<String, Object>>> {
+public class TaskVariablesCmd implements Command<TaskVariablesCmd.Result> {
+
+  /**
+   * The variables visible to the task, at most the maximum, and whether there are more (or a
+   * name could not be resolved within the rows read) than were returned.
+   */
+  public record Result(List<Map<String, Object>> variables, boolean truncated) {
+  }
 
   protected static final String JAVA_SERIALIZATION = "application/x-java-serialized-object";
   /** Most enclosing scopes followed, and extra rows read for names hidden by inner scopes. */
@@ -58,7 +65,7 @@ public class TaskVariablesCmd implements Command<List<Map<String, Object>>> {
   }
 
   @Override
-  public List<Map<String, Object>> execute(CommandContext commandContext) {
+  public Result execute(CommandContext commandContext) {
     TaskEntity task = commandContext.getTaskManager().findTaskById(taskId);
     if (task == null) {
       throw ToolException.notFound("Task", taskId);
@@ -83,11 +90,12 @@ public class TaskVariablesCmd implements Command<List<Map<String, Object>>> {
         .disableCustomObjectDeserialization()
         .orderByVariableName().asc();
     List<VariableInstance> rows;
+    int limit = max + 1 + MAX_SCOPES;
     // the permission to read the variables of this task was checked above; the query would
     // otherwise ask for READ on the process instance, which a task worker may not have
     commandContext.disableAuthorizationCheck();
     try {
-      rows = query.executeList(commandContext, new Page(0, max + 1 + MAX_SCOPES));
+      rows = query.executeList(commandContext, new Page(0, limit));
     } finally {
       commandContext.enableAuthorizationCheck();
     }
@@ -99,14 +107,22 @@ public class TaskVariablesCmd implements Command<List<Map<String, Object>>> {
         visible.put(row.getName(), row);
       }
     }
+    // a full page may end in the middle of the rows of the last name (ordered by name): its
+    // innermost row, the one the task sees, may be among those not read, so it is left out,
+    // with the names a case-insensitive collation sorts together with it
+    boolean pageFull = rows.size() >= limit;
+    if (pageFull && !rows.isEmpty()) {
+      String last = rows.get(rows.size() - 1).getName();
+      visible.keySet().removeIf(name -> name.equalsIgnoreCase(last));
+    }
     List<Map<String, Object>> result = new ArrayList<>();
     for (VariableInstance variable : visible.values()) {
-      if (result.size() > max) {
+      if (result.size() == max) {
         break;
       }
       result.add(describe(variable));
     }
-    return result;
+    return new Result(result, pageFull || visible.size() > max);
   }
 
   protected static int depth(List<String> scopeIds, VariableInstance variable) {

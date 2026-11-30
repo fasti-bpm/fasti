@@ -55,6 +55,11 @@ updates:
       - dependency-name: "com.ibm.db2:jcc"
       # 2.7 and later drop the .gitignore placeholders that keep empty webapp folders
       - dependency-name: "org.apache.maven.plugins:maven-resources-plugin"
+      # The root POM manages jar 2.x and assembly 2.x for most modules while a few pin 3.x;
+      # Dependabot then lowers those pins to the newest 2.x (assembly 3.8.0 to 2.6). Moving the
+      # whole build to 3.x is a change of its own (OSGi manifests, assembly descriptors).
+      - dependency-name: "org.apache.maven.plugins:maven-jar-plugin"
+      - dependency-name: "org.apache.maven.plugins:maven-assembly-plugin"
       # Stay on the current LTS or stable line (patch releases only); moving to a newer line
       # is a dedicated change with the full test suite and database matrix.
       - dependency-name: "com.fasterxml.jackson*"

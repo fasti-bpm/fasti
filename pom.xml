@@ -45,7 +45,7 @@
     <plugin.version.maven-bundle>4.1.0</plugin.version.maven-bundle>
     <plugin.version.assembly>2.4.1</plugin.version.assembly>
     <plugin.version.ejb>2.4</plugin.version.ejb>
-    <plugin.version.war>2.4</plugin.version.war>
+    <plugin.version.war>3.5.1</plugin.version.war>
     <plugin.version.ear>2.9.1</plugin.version.ear>
     <plugin.version.rar>2.4</plugin.version.rar>
     <plugin.version.license>3.0</plugin.version.license>
@@ -117,7 +117,7 @@ limitations under the License.</license.inlineHeader>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-enforcer-plugin</artifactId>
-          <version>3.4.1</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -278,7 +278,7 @@ limitations under the License.</license.inlineHeader>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-shade-plugin</artifactId>
-          <version>3.2.4</version>
+          <version>3.6.2</version>
           <configuration>
             <!-- Whenever we shade dependencies, concatenate their NOTICE files -->
             <transformers combine.children="append">

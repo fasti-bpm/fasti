@@ -79,6 +79,19 @@ public final class AbsenceCommands {
     }
   }
 
+  /**
+   * The id the identity store keeps for the user (absences are stored under it), or the id as
+   * given for a user it does not know, or while absences cannot be read (the identity tables may
+   * be missing then as well).
+   */
+  static String stored(CommandContext commandContext, AbsenceSettings settings, String userId) {
+    if (!storageReadable(commandContext, settings)) {
+      return userId;
+    }
+    String stored = AbsenceResolver.storedUserId(commandContext, userId);
+    return stored != null ? stored : userId;
+  }
+
   static AbsenceSettings requireEnabled(AbsenceSettings settings) {
     if (settings == null) {
       throw new BadUserRequestException("Absence substitution is not enabled on this process engine "
@@ -103,6 +116,7 @@ public final class AbsenceCommands {
     @Override
     public Absence execute(CommandContext commandContext) {
       requireUserId(userId);
+      String userId = stored(commandContext, settings, this.userId);
       checkPermission(commandContext, Permissions.READ, userId);
       return storageReadable(commandContext, settings) ? AbsenceStore.find(commandContext, userId) : null;
     }
@@ -167,20 +181,29 @@ public final class AbsenceCommands {
       // before the other absences are read: a concurrent write that would close a circle with
       // this one waits here and then sees this absence
       AbsenceStore.lock(commandContext);
-      if (!AbsenceResolver.userExists(commandContext, userId)) {
+      // the ids the identity store keeps: an identity store that ignores case finds "Alice" for
+      // "alice", and the absence must apply to the id tasks are assigned to
+      String storedUserId = AbsenceResolver.storedUserId(commandContext, userId);
+      if (storedUserId == null) {
         throw new BadUserRequestException("User '" + userId + "' does not exist.");
+      }
+      String storedSubstituteId = mayRead(commandContext, substituteId)
+          ? AbsenceResolver.storedUserId(commandContext, substituteId)
+          : null;
+      if (storedUserId.equals(storedSubstituteId)) {
+        throw new BadUserRequestException("A user cannot be their own substitute.");
       }
       // one answer for a substitute the caller may not see, one that does not exist and one whose
       // own substitutes lead back: it tells nothing about other users or their absences
-      if (!mayRead(commandContext, substituteId) || !AbsenceResolver.userExists(commandContext, substituteId)
-          || leadsBack(commandContext, start.before(now) ? now : start)) {
+      if (storedSubstituteId == null
+          || leadsBack(commandContext, storedUserId, storedSubstituteId, start.before(now) ? now : start)) {
         throw new BadUserRequestException("The substitute '" + substituteId + "' cannot be chosen: there is no "
             + "such user you may see, or tasks would come back to '" + userId + "' through the substitutes "
             + "of absent substitutes. Choose someone else.");
       }
       AbsenceStore.deleteEnded(commandContext, now);
 
-      Absence absence = new Absence(userId, start, until, substituteId, trimmedNote);
+      Absence absence = new Absence(storedUserId, start, until, storedSubstituteId, trimmedNote);
       AbsenceStore.save(commandContext, absence);
       return absence;
     }
@@ -190,7 +213,7 @@ public final class AbsenceCommands {
      * (from {@code start}): each absence on the way narrows the time in which all users passed
      * so far are away together, and the walk ends where none is left.
      */
-    protected boolean leadsBack(CommandContext commandContext, Date start) {
+    protected boolean leadsBack(CommandContext commandContext, String userId, String substituteId, Date start) {
       Date from = start;
       Date to = until;
       Set<String> passed = new HashSet<>();
@@ -234,6 +257,7 @@ public final class AbsenceCommands {
     @Override
     public Void execute(CommandContext commandContext) {
       requireUserId(userId);
+      String userId = stored(commandContext, settings, this.userId);
       checkPermission(commandContext, Permissions.UPDATE, userId);
       if (storageReadable(commandContext, settings)) {
         AbsenceStore.delete(commandContext, userId);
@@ -258,6 +282,7 @@ public final class AbsenceCommands {
     @Override
     public List<Absence> execute(CommandContext commandContext) {
       requireUserId(userId);
+      String userId = stored(commandContext, settings, this.userId);
       checkPermission(commandContext, Permissions.READ, userId);
       List<Absence> result = new ArrayList<>();
       if (settings == null || !settings.isAvailable()) {
@@ -294,6 +319,7 @@ public final class AbsenceCommands {
     @Override
     public String execute(CommandContext commandContext) {
       requireUserId(userId);
+      String userId = stored(commandContext, settings, this.userId);
       checkPermission(commandContext, Permissions.READ, userId);
       if (settings == null || !settings.isAvailable()) {
         return null;
@@ -335,6 +361,7 @@ public final class AbsenceCommands {
     public Handover execute(CommandContext commandContext) {
       requireEnabled(settings);
       requireUserId(userId);
+      String userId = stored(commandContext, settings, this.userId);
       checkPermission(commandContext, Permissions.UPDATE, userId);
       Date now = ClockUtil.getCurrentTime();
       Absence absence = AbsenceStore.find(commandContext, userId);
@@ -360,6 +387,7 @@ public final class AbsenceCommands {
           + absence.getFrom().toInstant() + " until " + absence.getUntil().toInstant() + ".";
       int count = 0;
       int notAllowed = 0;
+      int notForSubstitute = 0;
       for (int page = 0; page < MAX_PAGES && count < limit; page++) {
         // the task manager pages with the values of the query; the assignments of this command
         // are not flushed yet, so the pages do not shift
@@ -375,6 +403,11 @@ public final class AbsenceCommands {
             notAllowed++;
             continue;
           }
+          // assigning gives the substitute access to the task: only one they could work on
+          if (SubstituteAccess.check(commandContext, task, substitute) != null) {
+            notForSubstitute++;
+            continue;
+          }
           SubstitutionRecorder.markSubstituted(task, userId, substitute);
           SubstitutionRecorder.comment(commandContext, task, message);
           task.setAssignee(substitute);
@@ -382,11 +415,11 @@ public final class AbsenceCommands {
           task.logUserOperation(UserOperationLogEntry.OPERATION_TYPE_ASSIGN);
           count++;
         }
-        if (tasks.size() < limit || !checkEachTask) {
+        if (tasks.size() < limit) {
           break;
         }
       }
-      return new Handover(substitute, count, Math.max(0, assigned - count), notAllowed);
+      return new Handover(substitute, count, Math.max(0, assigned - count), notAllowed, notForSubstitute);
     }
 
     /** Whether the checks of the engine (authorization, tenant) let the current user assign the task. */

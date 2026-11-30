@@ -98,9 +98,15 @@ public class FourEyesWithAbsenceTest {
     taskService.complete(draft.getId());
     identityService.clearAuthentication();
 
-    // the approval goes to bob as well, who may not approve his own draft
+    // the approval does not go to bob, who may not approve his own draft: it stays with alice,
+    // and a comment says why
     Task approve = taskService.createTaskQuery().processInstanceId(pi).singleResult();
-    assertThat(approve.getAssignee()).isEqualTo("bob");
+    assertThat(approve.getAssignee()).isEqualTo("alice");
+    assertThat(taskService.getTaskComments(approve.getId())).extracting(c -> c.getFullMessage())
+        .anyMatch(m -> m.contains("Not assigned to bob") && m.contains("four-eyes"));
+
+    // assigned to bob by hand, he still may not complete it
+    taskService.setAssignee(approve.getId(), "bob");
     identityService.setAuthenticatedUserId("bob");
     assertThat(FourEyes.of(engineRule.getProcessEngine()).getStatus(approve.getId()).isBlocked()).isTrue();
     assertThatThrownBy(() -> taskService.complete(approve.getId())).isInstanceOf(FourEyesViolationException.class);

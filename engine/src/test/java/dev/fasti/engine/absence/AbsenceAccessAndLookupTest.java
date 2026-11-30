@@ -37,6 +37,7 @@ import org.camunda.bpm.engine.authorization.Authorization;
 import org.camunda.bpm.engine.authorization.Groups;
 import org.camunda.bpm.engine.authorization.Permission;
 import org.camunda.bpm.engine.authorization.Permissions;
+import org.camunda.bpm.engine.authorization.ProcessDefinitionPermissions;
 import org.camunda.bpm.engine.authorization.Resource;
 import org.camunda.bpm.engine.authorization.Resources;
 import org.camunda.bpm.engine.identity.User;
@@ -270,6 +271,8 @@ public class AbsenceAccessAndLookupTest {
     Task assignable = taskService.createTaskQuery().processInstanceId(second).singleResult();
     grant("alice", Resources.TASK, assignable.getId(), Permissions.TASK_ASSIGN);
     grant("alice", Resources.USER, "bob", Permissions.READ);
+    // bob may work on the tasks of the process, so he may take them over
+    grant("bob", Resources.PROCESS_DEFINITION, "process", ProcessDefinitionPermissions.READ_TASK);
     identityService.setAuthentication("alice", null);
     setAbsence("alice", "bob");
 
@@ -302,6 +305,7 @@ public class AbsenceAccessAndLookupTest {
     List<Task> tasks = taskService.createTaskQuery().orderByTaskCreateTime().asc().list();
     grant("alice", Resources.TASK, tasks.get(2).getId(), Permissions.TASK_ASSIGN);
     grant("alice", Resources.USER, "bob", Permissions.READ);
+    grant("bob", Resources.PROCESS_DEFINITION, "process", ProcessDefinitionPermissions.READ_TASK);
     identityService.setAuthentication("alice", null);
     setAbsence("alice", "bob");
 
@@ -326,6 +330,15 @@ public class AbsenceAccessAndLookupTest {
 
     // erin is an administrator (by group) who may change alice, without a permission on the task
     grant("erin", Resources.USER, "alice", Permissions.UPDATE);
+    identityService.setAuthentication("erin", List.of(Groups.CAMUNDA_ADMIN));
+    Handover notForBob = absences.handOverTasks("alice", 100);
+    identityService.clearAuthentication();
+    // an administrator may assign every task, but only to a substitute who may read it
+    assertThat(notForBob.getHandedOver()).isZero();
+    assertThat(notForBob.getNotAllowed()).isZero();
+    assertThat(notForBob.getNotForSubstitute()).isEqualTo(1);
+
+    grant("bob", Resources.PROCESS_DEFINITION, "process", ProcessDefinitionPermissions.READ_TASK);
     identityService.setAuthentication("erin", List.of(Groups.CAMUNDA_ADMIN));
     Handover handover = absences.handOverTasks("alice", 100);
     identityService.clearAuthentication();

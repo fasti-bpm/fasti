@@ -509,11 +509,25 @@ public class AbsenceSubstitutionTest {
     assertThat(taskService.createTaskQuery().processInstanceId(processInstanceId).singleResult().getAssignee())
         .isEqualTo("alice");
 
+    // bob is not a member of tenant1 either: assigning would give him a task of that tenant
     identityService.setAuthentication("alice", null, List.of("tenant1"));
-    assertThat(absences.handOverTasks("alice", 10).getHandedOver()).isEqualTo(1);
+    Handover notForBob = absences.handOverTasks("alice", 10);
     identityService.clearAuthentication();
-    assertThat(taskService.createTaskQuery().processInstanceId(processInstanceId).singleResult().getAssignee())
-        .isEqualTo("bob");
+    assertThat(notForBob.getHandedOver()).isZero();
+    assertThat(notForBob.getNotForSubstitute()).isEqualTo(1);
+
+    identityService.saveTenant(identityService.newTenant("tenant1"));
+    identityService.createTenantUserMembership("tenant1", "bob");
+    try {
+      identityService.setAuthentication("alice", null, List.of("tenant1"));
+      assertThat(absences.handOverTasks("alice", 10).getHandedOver()).isEqualTo(1);
+      identityService.clearAuthentication();
+      assertThat(taskService.createTaskQuery().processInstanceId(processInstanceId).singleResult().getAssignee())
+          .isEqualTo("bob");
+    } finally {
+      identityService.clearAuthentication();
+      identityService.deleteTenant("tenant1");
+    }
   }
 
   @Test

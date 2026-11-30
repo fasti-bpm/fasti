@@ -301,6 +301,7 @@ public class UserAbsenceRestServiceTest extends AbstractRestServiceTest {
         .body("substituteId", equalTo("bob"))
         .body("handedOver", equalTo(1))
         .body("notAllowed", equalTo(0))
+        .body("notForSubstitute", equalTo(0))
         .body("remaining", equalTo(1))
     .when().post(HANDOVER_URL);
 

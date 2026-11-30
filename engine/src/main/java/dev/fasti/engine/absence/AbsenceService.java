@@ -86,7 +86,9 @@ public interface AbsenceService {
    * Besides the permission to manage the absence, the caller needs the permission to assign each
    * task, as with the task API ({@code TASK_ASSIGN} or {@code UPDATE}); tasks without it stay
    * with the user and are counted in {@link Handover#getNotAllowed()}. Administrators may hand
-   * over every task.
+   * over every task. A task also stays if the substitute could not work on it (the four-eyes rule
+   * of the task excludes them, they are not in its tenant, or they may not read it); those are
+   * counted in {@link Handover#getNotForSubstitute()}.
    */
   Handover handOverTasks(String userId, int maxTasks);
 
@@ -96,16 +98,22 @@ public interface AbsenceService {
     private final int handedOver;
     private final long remaining;
     private final int notAllowed;
+    private final int notForSubstitute;
 
     public Handover(String substituteId, int handedOver, long remaining) {
       this(substituteId, handedOver, remaining, 0);
     }
 
     public Handover(String substituteId, int handedOver, long remaining, int notAllowed) {
+      this(substituteId, handedOver, remaining, notAllowed, 0);
+    }
+
+    public Handover(String substituteId, int handedOver, long remaining, int notAllowed, int notForSubstitute) {
       this.substituteId = substituteId;
       this.handedOver = handedOver;
       this.remaining = remaining;
       this.notAllowed = notAllowed;
+      this.notForSubstitute = notForSubstitute;
     }
 
     /** Who got the tasks. */
@@ -120,7 +128,7 @@ public interface AbsenceService {
 
     /**
      * How many tasks are still assigned to the user (suspended ones, ones beyond the limit, ones
-     * the caller may not assign).
+     * the caller may not assign, ones the substitute could not work on).
      */
     public long getRemaining() {
       return remaining;
@@ -129,6 +137,15 @@ public interface AbsenceService {
     /** How many of the tasks this call looked at stayed because the caller may not assign them. */
     public int getNotAllowed() {
       return notAllowed;
+    }
+
+    /**
+     * How many of the tasks this call looked at stayed because the substitute could not work on
+     * them: the four-eyes rule of the task excludes the substitute, the substitute is not in the
+     * tenant of the task, or may not read it.
+     */
+    public int getNotForSubstitute() {
+      return notForSubstitute;
     }
   }
 }

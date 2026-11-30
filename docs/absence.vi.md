@@ -24,6 +24,19 @@ cho hoặc giao cho người đó sẽ chuyển sang người thay thế. Nhu c�
   (`substitute-candidates`, mặc định `true`).
 - **Người vắng mặt rõ ràng đang có mặt** khi tự giao việc cho chính mình (nhận việc): trường hợp
   này không bao giờ bị chuyển hướng.
+- **Người thay thế chỉ nhận công việc mà họ vốn được làm.** Giao một công việc, hoặc thêm một
+  candidate user, sẽ cho người đó quyền truy cập công việc; người thay thế do người dùng tự chọn
+  không được làm rộng thêm phạm vi người thấy công việc của họ. Công việc ở lại với người vắng
+  mặt, kèm bình luận nêu lý do ("Not assigned to bob as substitute for alice, who is absent: …"),
+  nếu kiểm soát bốn mắt của công việc loại người thay thế (họ đã hoàn thành một bước mà nó kiểm
+  tra), nếu công việc thuộc một tenant mà người thay thế không là thành viên (trực tiếp hoặc qua
+  nhóm), hoặc, khi bật kiểm tra phân quyền, nếu người thay thế không được đọc công việc (`READ`
+  trên công việc hoặc `READ_TASK` trên process definition của nó, cấp cho họ hoặc nhóm của họ).
+  Quản trị viên nhận được mọi công việc mà kiểm soát bốn mắt cho phép. Nếu kho định danh không
+  liệt kê được nhóm hoặc tenant của người thay thế (ví dụ tenant với LDAP), công việc cũng ở lại.
+- **Id được lưu như kho định danh giữ**: với kho định danh không phân biệt hoa thường (LDAP, cơ sở
+  dữ liệu có collation không phân biệt hoa thường), vắng mặt đặt cho `ALICE` với người thay thế
+  `Bob` được lưu cho `alice` và `bob`, là các id mà công việc được giao.
 - **Việc thay thế được ghi lại**: khi người xử lý được thay thế, công việc có một bình luận như
   "Assigned to bob as substitute for alice, who is absent." và các biến cục bộ
   `fasti_absentAssignee` (người vắng mặt) và `fasti_absenceSubstitute` (người nhận việc). Người
@@ -64,7 +77,7 @@ Tất cả nằm dưới `/engine-rest/user/{id}/absence` (cũng có trong tài 
 | `GET /user/{id}/absence` | Lịch vắng mặt (`status`: `none`, `upcoming`, `active`, `ended`), `enabled` và, khi đang hiệu lực, `effectiveSubstituteId`: người đang nhận việc. Chuỗi người thay thế đang vắng chỉ được đi tiếp tới những người mà người gọi có quyền `READ`; nếu không thì đó là người thay thế của chính lịch này |
 | `PUT /user/{id}/absence` | Đặt lịch: `{"from": "...", "until": "...", "substituteId": "bob", "note": "..."}`; `from` không bắt buộc |
 | `DELETE /user/{id}/absence` | Kết thúc |
-| `POST /user/{id}/absence/handover?maxTasks=500` | Bàn giao ngay công việc đang mở: `{"substituteId", "handedOver", "remaining", "notAllowed"}`; `notAllowed` đếm công việc người gọi không được giao lại, chúng ở lại |
+| `POST /user/{id}/absence/handover?maxTasks=500` | Bàn giao ngay công việc đang mở: `{"substituteId", "handedOver", "remaining", "notAllowed", "notForSubstitute"}`; `notAllowed` đếm công việc người gọi không được giao lại, `notForSubstitute` đếm công việc người thay thế không được làm (xem ở trên); cả hai đều ở lại |
 | `GET /user/{id}/absence/substituting` | Các lịch vắng mặt đang hiệu lực mà công việc chuyển sang người dùng này |
 
 Ngày giờ dùng định dạng của REST API (`yyyy-MM-dd'T'HH:mm:ss.SSSZ`, có múi giờ). Engine so sánh

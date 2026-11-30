@@ -43,7 +43,8 @@
                          "substituteId": "bob",
                          "handedOver": 12,
                          "remaining": 1,
-                         "notAllowed": 0
+                         "notAllowed": 0,
+                         "notForSubstitute": 0
                        }
                      }'] />
 

@@ -86,6 +86,15 @@ public class AbsenceTaskListener implements TaskListener {
     if (substitute == null) {
       return;
     }
+    SubstituteAccess.Refusal refusal = SubstituteAccess.check(commandContext, task, substitute);
+    if (refusal != null) {
+      // assigning would give the substitute access to a task they could not work on
+      LOG.debug("Task {}: assignee {} is absent, substitute {} may not take it over: {}", task.getId(), assignee,
+          substitute, refusal.getReason());
+      SubstitutionRecorder.comment(commandContext, task, "Not assigned to " + substitute + " as substitute for "
+          + assignee + ", who is absent: " + refusal.getReason() + ".");
+      return;
+    }
     LOG.debug("Task {}: assignee {} is absent, assigning substitute {}", task.getId(), assignee, substitute);
     SubstitutionRecorder.markSubstituted(task, assignee, substitute);
     SubstitutionRecorder.comment(commandContext, task,
@@ -110,6 +119,12 @@ public class AbsenceTaskListener implements TaskListener {
     }
     for (String candidate : new ArrayList<>(candidates)) {
       String substitute = AbsenceResolver.resolve(commandContext, settings.getMaxHops(), candidate, now);
+      if (substitute != null && !candidates.contains(substitute)
+          && SubstituteAccess.check(commandContext, task, substitute) != null) {
+        LOG.debug("Task {}: candidate user {} is absent, substitute {} may not work on the task", task.getId(),
+            candidate, substitute);
+        continue;
+      }
       if (substitute != null && candidates.add(substitute)) {
         LOG.debug("Task {}: candidate user {} is absent, adding substitute {}", task.getId(), candidate, substitute);
         task.addCandidateUser(substitute);

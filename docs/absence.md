@@ -24,6 +24,19 @@ user go to the substitute. Asked for on the forum in
   (`substitute-candidates`, default `true`).
 - **The absent user is evidently there** when they assign a task to themselves (claim): that is
   never redirected.
+- **A substitute only gets tasks they could work on.** Assigning a task, or adding a candidate
+  user, gives that user access to it; the substitute a user chose must not widen who sees their
+  work. A task stays with the absent user, with a comment saying why ("Not assigned to bob as
+  substitute for alice, who is absent: …"), if the four-eyes control of the task excludes the
+  substitute (they completed a step it checks), if the task belongs to a tenant the substitute is
+  not a member of (directly or through a group), or, with authorization checks on, if the
+  substitute may not read it (`READ` on the task or `READ_TASK` on its process definition,
+  granted to them or their groups). Administrators may take over every task the four-eyes
+  control allows. If the identity store cannot list the groups or tenants of the substitute
+  (for example tenants with LDAP), the task stays as well.
+- **Ids are stored as the identity store keeps them**: with an identity store that ignores case
+  (LDAP, a database with a case-insensitive collation), an absence set for `ALICE` with substitute
+  `Bob` is stored for `alice` and `bob`, the ids tasks are assigned to.
 - **Substitutions are recorded**: when the assignee is substituted, the task gets a comment
   such as "Assigned to bob as substitute for alice, who is absent." and the local task variables
   `fasti_absentAssignee` (the absent user) and `fasti_absenceSubstitute` (who got the task). A
@@ -64,7 +77,7 @@ All below `/engine-rest/user/{id}/absence` (also in the OpenAPI document):
 | `GET /user/{id}/absence` | The absence (`status`: `none`, `upcoming`, `active`, `ended`), `enabled` and, while active, `effectiveSubstituteId`: who gets the tasks now. Absent substitutes are followed as far as the caller has `READ` on them; otherwise it is the substitute of the absence itself |
 | `PUT /user/{id}/absence` | Sets it: `{"from": "...", "until": "...", "substituteId": "bob", "note": "..."}`; `from` optional |
 | `DELETE /user/{id}/absence` | Ends it |
-| `POST /user/{id}/absence/handover?maxTasks=500` | Hands the open tasks over now: `{"substituteId", "handedOver", "remaining", "notAllowed"}`; `notAllowed` counts tasks the caller may not assign, which stay |
+| `POST /user/{id}/absence/handover?maxTasks=500` | Hands the open tasks over now: `{"substituteId", "handedOver", "remaining", "notAllowed", "notForSubstitute"}`; `notAllowed` counts tasks the caller may not assign, `notForSubstitute` tasks the substitute could not work on (see above); both stay |
 | `GET /user/{id}/absence/substituting` | The absences active now whose tasks go to this user |
 
 Dates use the date format of the REST API (`yyyy-MM-dd'T'HH:mm:ss.SSSZ`, with time zone). The

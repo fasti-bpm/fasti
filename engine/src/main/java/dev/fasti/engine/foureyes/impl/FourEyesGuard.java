@@ -136,6 +136,17 @@ public final class FourEyesGuard {
     throw new FourEyesViolationException(message, task.getId(), key, excluded, new ArrayList<>(steps));
   }
 
+  /**
+   * Whether the four-eyes rule of the task keeps the user from completing it, because they
+   * completed a step it checks; {@code false} for a task without a rule.
+   */
+  public static boolean excludes(CommandContext commandContext, TaskEntity task, String userId) {
+    FourEyesRule rule = userId == null ? null : FourEyesRule.of(task);
+    ExecutionEntity processInstance = rule == null ? null : task.getProcessInstance();
+    return processInstance != null
+        && earlierActors(commandContext, processInstance, rule.getStepIds()).containsKey(userId);
+  }
+
   /** The status of the task for the given user (the authenticated user). */
   public static FourEyesStatus status(CommandContext commandContext, TaskEntity task, FourEyesRule rule, String userId) {
     String assignee = task.getAssignee();

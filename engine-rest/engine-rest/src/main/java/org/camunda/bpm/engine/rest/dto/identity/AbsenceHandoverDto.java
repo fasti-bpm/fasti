@@ -25,6 +25,7 @@ public class AbsenceHandoverDto {
   protected int handedOver;
   protected long remaining;
   protected int notAllowed;
+  protected int notForSubstitute;
 
   public static AbsenceHandoverDto fromHandover(Handover handover) {
     AbsenceHandoverDto dto = new AbsenceHandoverDto();
@@ -32,6 +33,7 @@ public class AbsenceHandoverDto {
     dto.handedOver = handover.getHandedOver();
     dto.remaining = handover.getRemaining();
     dto.notAllowed = handover.getNotAllowed();
+    dto.notForSubstitute = handover.getNotForSubstitute();
     return dto;
   }
 
@@ -47,7 +49,7 @@ public class AbsenceHandoverDto {
 
   /**
    * How many tasks are still assigned to the user (suspended ones, ones beyond the limit, ones the
-   * caller may not assign).
+   * caller may not assign, ones the substitute could not work on).
    */
   public long getRemaining() {
     return remaining;
@@ -56,5 +58,14 @@ public class AbsenceHandoverDto {
   /** How many of the tasks looked at stayed because the caller may not assign them. */
   public int getNotAllowed() {
     return notAllowed;
+  }
+
+  /**
+   * How many of the tasks looked at stayed because the substitute could not work on them (the
+   * four-eyes rule excludes the substitute, the substitute is not in the tenant of the task, or
+   * may not read it).
+   */
+  public int getNotForSubstitute() {
+    return notForSubstitute;
   }
 }

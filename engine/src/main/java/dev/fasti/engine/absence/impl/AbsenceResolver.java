@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import dev.fasti.engine.absence.Absence;
+import org.camunda.bpm.engine.identity.User;
 import org.camunda.bpm.engine.impl.interceptor.CommandContext;
 
 /**
@@ -79,6 +80,19 @@ public final class AbsenceResolver {
       current = next.getSubstituteId();
     }
     return null;
+  }
+
+  /**
+   * The id the identity service keeps for the user (another spelling where it ignores case), or
+   * {@code null} if it does not know the user; regardless of what the current user may read.
+   */
+  public static String storedUserId(CommandContext commandContext, String userId) {
+    User user = commandContext.runWithoutAuthorization(
+        () -> commandContext.getReadOnlyIdentityProvider().findUserById(userId));
+    if (user == null) {
+      return null;
+    }
+    return user.getId() == null || user.getId().isEmpty() ? userId : user.getId();
   }
 
   /** Whether the identity service knows the user, regardless of what the current user may read. */

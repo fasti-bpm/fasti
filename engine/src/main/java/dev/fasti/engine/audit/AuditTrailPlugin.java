@@ -185,7 +185,14 @@ public class AuditTrailPlugin implements ProcessEnginePlugin {
     // the ends of the chains of this node are signed every so many seconds and when the engine closes
     AuditCheckpointer checkpointer = new AuditCheckpointer(settings, configuration.getCommandExecutorTxRequiresNew());
     checkpointer.start(settings.getCheckpointIntervalSeconds());
-    configuration.addProcessEngineCloseListener(engine -> checkpointer.close());
+    // removed once run: a configuration that builds an engine again does not collect them
+    java.util.concurrent.atomic.AtomicReference<java.util.function.Consumer<ProcessEngine>> listener =
+        new java.util.concurrent.atomic.AtomicReference<>();
+    listener.set(engine -> {
+      configuration.getProcessEngineCloseListeners().remove(listener.get());
+      checkpointer.close();
+    });
+    configuration.addProcessEngineCloseListener(listener.get());
     LOG.info("Audit trail is enabled on process engine '{}': node {} with {} chains, recording {}, variable values as {}, "
         + "checkpoints {}", processEngine.getName(), settings.getNodeId(), settings.getChains(), settings.getTypes(),
         settings.getVariableValues(), settings.isSigned() ? "signed (key " + settings.getKeyId() + ")" : "not signed");

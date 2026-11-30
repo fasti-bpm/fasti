@@ -111,6 +111,21 @@ public class AuditSchemaTest {
   }
 
   @Test
+  public void shouldNotLeaveItsCloseListenerBehind() {
+    engine = AuditTestSupport.engine("close-listener", plugin -> { });
+    ProcessEngineConfigurationImpl configuration = configuration(engine);
+    int withAuditTrail = configuration.getProcessEngineCloseListeners().size();
+    assertThat(withAuditTrail).isPositive();
+
+    // drops the tables of the test database, then closes the engine
+    AuditTestSupport.cleanUp(engine, true);
+
+    // a configuration that builds an engine again does not collect one more each time
+    assertThat(configuration.getProcessEngineCloseListeners()).hasSize(withAuditTrail - 1);
+    engine = null;
+  }
+
+  @Test
   public void shouldCreateAndDropTheTablesOnTheTestDatabase() {
     engine = AuditTestSupport.engine("schema", plugin -> { });
     assertThat(present(engine)).isTrue();

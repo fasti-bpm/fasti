@@ -107,6 +107,18 @@ public class AuditStoreSqlTest {
   }
 
   @Test
+  public void shouldCutTheFirstRowsInTheDatabase() {
+    String ordered = "select SEQ_ from FASTI_AUDIT_EVENT where CHAIN_ID_ = ? order by SEQ_ asc";
+    for (String type : List.of("h2", "postgres", "mysql", "mariadb")) {
+      assertThat(AuditStore.firstRows(settings(type), ordered, 1001)).as(type).isEqualTo(ordered + " limit 1001");
+    }
+    for (String type : List.of("oracle", "mssql", "db2")) {
+      assertThat(AuditStore.firstRows(settings(type), ordered, 1001)).as(type)
+          .isEqualTo(ordered + " offset 0 rows fetch next 1001 rows only");
+    }
+  }
+
+  @Test
   public void shouldCountEverythingWithoutALimit() {
     for (long limit : new long[] { 0, -1 }) {
       assertThat(AuditStore.countSql(settings("postgres"), query(), null, limit, new ArrayList<>()))
@@ -143,6 +155,8 @@ public class AuditStoreSqlTest {
     assertThat(AuditStore.isTimeout(new SQLException("canceling statement due to user request", "57014"))).isTrue();
     assertThat(AuditStore.isTimeout(new SQLException("Lock wait timeout exceeded", "HY000", 1205))).isTrue();
     assertThat(AuditStore.isTimeout(new SQLException("duplicate key", "23505"))).isFalse();
+    // SQL Server: 1205 is a deadlock victim (40001), to be retried, not a lock wait that ran out
+    assertThat(AuditStore.isTimeout(new SQLException("chosen as the deadlock victim", "40001", 1205))).isFalse();
   }
 
   // locking the head

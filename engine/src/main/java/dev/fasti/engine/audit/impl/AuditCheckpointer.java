@@ -121,7 +121,11 @@ public class AuditCheckpointer {
         scheduler = null;
       }
     }
-    signQuietly(deadline, false);
+    // the statements as well as the waits: a slow database must not hold the shutdown longer
+    AuditStore.withStatementDeadline(deadline, () -> {
+      signQuietly(deadline, false);
+      return null;
+    });
   }
 
   protected void signQuietly(long deadline, boolean timer) {

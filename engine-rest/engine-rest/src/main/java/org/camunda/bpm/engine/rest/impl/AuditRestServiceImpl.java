@@ -196,46 +196,107 @@ public class AuditRestServiceImpl extends AbstractRestProcessEngineAware impleme
     AuditService audit = audit();
     audit.recordExport(kind, describe(parameters), count);
 
-    // one cursor over the records, oldest first: nothing but the row at hand is held in memory
+    // one cursor over the records, oldest first: nothing but the row at hand is held in memory.
+    // Fasti: written to a file first, so that the cursor (and its database connection) is not held
+    // for as long as a slow client takes to download; the file is sent and deleted afterwards
     AuditEventQuery query = query(parameters).oldestFirst();
     int limit = (int) count;
     String stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
+    java.nio.file.Path file;
+    try {
+      deleteStaleExports();
+      file = java.nio.file.Files.createTempFile(EXPORT_FILE_PREFIX, "." + kind);
+    } catch (IOException e) {
+      throw new InvalidRequestException(Status.INTERNAL_SERVER_ERROR, "The export could not be prepared.");
+    }
+    try (java.io.OutputStream out = java.nio.file.Files.newOutputStream(file)) {
+      writeExport(kind, query, limit, out);
+    } catch (IOException | RuntimeException e) {
+      deleteQuietly(file);
+      if (e instanceof RuntimeException runtime) {
+        throw runtime;
+      }
+      throw new InvalidRequestException(Status.INTERNAL_SERVER_ERROR, "The export could not be prepared.");
+    }
     StreamingOutput body = output -> {
-      Writer writer = new BufferedWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8));
       try {
-        if (kind.equals("csv")) {
-          writer.write('\uFEFF');
-          writer.write(String.join(",", CSV_COLUMNS));
-          writer.write("\r\n");
-          query.forEach(limit, event -> {
-            try {
-              writer.write(csvRow(event));
-            } catch (IOException e) {
-              throw new UncheckedIOException(e);
-            }
-          });
-          writer.flush();
-        } else {
-          JsonGenerator json = getObjectMapper().getFactory().createGenerator(writer);
-          json.writeStartArray();
-          query.forEach(limit, event -> {
-            try {
-              getObjectMapper().writeValue(json, AuditEventDto.fromEvent(event));
-            } catch (IOException e) {
-              throw new UncheckedIOException(e);
-            }
-          });
-          json.writeEndArray();
-          json.flush();
-        }
-      } catch (UncheckedIOException e) {
-        // the client went away
-        throw e.getCause();
+        java.nio.file.Files.copy(file, output);
+      } finally {
+        deleteQuietly(file);
       }
     };
     return Response.ok(body, kind.equals("csv") ? "text/csv; charset=UTF-8" : MediaType.APPLICATION_JSON)
         .header("Content-Disposition", "attachment; filename=\"audit-trail-" + stamp + "." + kind + "\"")
         .build();
+  }
+
+  /** Fasti: the prefix of the files exports are written to before they are sent. */
+  static final String EXPORT_FILE_PREFIX = "fasti-audit-export-";
+
+  /**
+   * Fasti: deletes export files older than an hour, left behind when a response was aborted
+   * before its body was written (the body deletes its file once sent).
+   */
+  static void deleteStaleExports() {
+    java.nio.file.Path directory = java.nio.file.Paths.get(System.getProperty("java.io.tmpdir"));
+    long before = System.currentTimeMillis() - java.util.concurrent.TimeUnit.HOURS.toMillis(1);
+    try (java.nio.file.DirectoryStream<java.nio.file.Path> files =
+        java.nio.file.Files.newDirectoryStream(directory, EXPORT_FILE_PREFIX + "*")) {
+      for (java.nio.file.Path file : files) {
+        try {
+          if (java.nio.file.Files.getLastModifiedTime(file).toMillis() < before) {
+            java.nio.file.Files.deleteIfExists(file);
+          }
+        } catch (IOException e) {
+          // deleted meanwhile, or not ours to delete
+        }
+      }
+    } catch (IOException | RuntimeException e) {
+      // the temporary directory cannot be listed: nothing to clean up here
+    }
+  }
+
+  static void deleteQuietly(java.nio.file.Path file) {
+    try {
+      java.nio.file.Files.deleteIfExists(file);
+    } catch (IOException e) {
+      // left in the temporary directory
+    }
+  }
+
+  /** Writes the records of the query as CSV or JSON. */
+  protected void writeExport(String kind, AuditEventQuery query, int limit, java.io.OutputStream output) throws IOException {
+    Writer writer = new BufferedWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8));
+    try {
+      if (kind.equals("csv")) {
+        writer.write('\uFEFF');
+        writer.write(String.join(",", CSV_COLUMNS));
+        writer.write("\r\n");
+        query.forEach(limit, event -> {
+          try {
+            writer.write(csvRow(event));
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+        writer.flush();
+      } else {
+        JsonGenerator json = getObjectMapper().getFactory().createGenerator(writer);
+        json.writeStartArray();
+        query.forEach(limit, event -> {
+          try {
+            getObjectMapper().writeValue(json, AuditEventDto.fromEvent(event));
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+        json.writeEndArray();
+        json.flush();
+      }
+    } catch (UncheckedIOException e) {
+      // the file could not be written
+      throw e.getCause();
+    }
   }
 
   static String describe(MultivaluedMap<String, String> parameters) {

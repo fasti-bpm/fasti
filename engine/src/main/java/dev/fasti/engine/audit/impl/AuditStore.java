@@ -126,15 +126,57 @@ public final class AuditStore {
   }
 
   static boolean isTimeout(SQLException e) {
-    // query cancelled (PostgreSQL, H2: 57014), lock wait timeout (H2: HYT00, MySQL and MariaDB: 1205 / 3024 / 1969)
+    // query cancelled (PostgreSQL, H2: 57014), lock wait timeout (H2: HYT00, MySQL and MariaDB: 1205 / 3024 / 1969).
+    // Fasti: SQL Server uses 1205 for a deadlock victim (SQL state 40001), which is no timeout
+    boolean mysqlLockWait = e.getErrorCode() == 1205 && !"40001".equals(e.getSQLState());
     return e instanceof SQLTimeoutException || "57014".equals(e.getSQLState()) || "HYT00".equals(e.getSQLState())
-        || "HYT01".equals(e.getSQLState()) || e.getErrorCode() == 1205 || e.getErrorCode() == 3024 || e.getErrorCode() == 1969;
+        || "HYT01".equals(e.getSQLState()) || mysqlLockWait || e.getErrorCode() == 3024 || e.getErrorCode() == 1969;
   }
 
   static void timeout(PreparedStatement statement, int seconds) throws SQLException {
     if (seconds > 0) {
-      statement.setQueryTimeout(seconds);
+      statement.setQueryTimeout(bounded(seconds));
     }
+  }
+
+  /**
+   * The end ({@link System#nanoTime()}) of the statements of this thread, or {@code null}: the
+   * last pass when the engine closes runs within a deadline, its statements as well as its waits.
+   */
+  private static final ThreadLocal<Long> STATEMENT_DEADLINE = new ThreadLocal<>();
+
+  /** Runs the action with every statement of this thread bounded by the deadline. */
+  static <T> T withStatementDeadline(long deadlineNanos, java.util.function.Supplier<T> action) {
+    Long previous = STATEMENT_DEADLINE.get();
+    STATEMENT_DEADLINE.set(deadlineNanos);
+    try {
+      return action.get();
+    } finally {
+      if (previous == null) {
+        STATEMENT_DEADLINE.remove();
+      } else {
+        STATEMENT_DEADLINE.set(previous);
+      }
+    }
+  }
+
+  /** A timeout in seconds no later than the deadline of this thread (at least 1 second). */
+  static int bounded(int seconds) {
+    Long deadline = STATEMENT_DEADLINE.get();
+    if (deadline == null) {
+      return seconds;
+    }
+    long left = Math.max(1, java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(deadline - System.nanoTime()));
+    return (int) Math.min(seconds > 0 ? seconds : Integer.MAX_VALUE, left);
+  }
+
+  /** A statement of the audit trail, bounded by the deadline of this thread if there is one. */
+  static PreparedStatement prepare(Connection connection, String sql) throws SQLException {
+    PreparedStatement statement = connection.prepareStatement(sql);
+    if (STATEMENT_DEADLINE.get() != null) {
+      statement.setQueryTimeout(bounded(0));
+    }
+    return statement;
   }
 
   // ids //////////////////////////////////////////////////////////////////////////////////////
@@ -212,7 +254,7 @@ public final class AuditStore {
 
   static void moveHead(Connection connection, AuditSettings settings, String chainId, long sequence, String hash,
       long time) throws SQLException {
-    try (PreparedStatement update = connection.prepareStatement(
+    try (PreparedStatement update = prepare(connection, 
         "update " + heads(settings) + " set SEQ_ = ?, HASH_ = ?, TIME_ = ? where CHAIN_ID_ = ?")) {
       update.setLong(1, sequence);
       update.setString(2, hash);
@@ -387,7 +429,7 @@ public final class AuditStore {
     }
     try {
       if (settings.getDatabaseType() != null && SELECT_FOR_UPDATE.contains(settings.getDatabaseType())) {
-        try (PreparedStatement select = connection.prepareStatement(
+        try (PreparedStatement select = prepare(connection, 
             "select SEQ_, HASH_ from " + heads(settings) + " where CHAIN_ID_ = ? for update")) {
           select.setString(1, chainId);
           timeout(select, lockTimeoutSeconds);
@@ -396,7 +438,7 @@ public final class AuditStore {
           }
         }
       }
-      try (PreparedStatement lock = connection.prepareStatement(
+      try (PreparedStatement lock = prepare(connection, 
           "update " + heads(settings) + " set SEQ_ = SEQ_ where CHAIN_ID_ = ?")) {
         lock.setString(1, chainId);
         timeout(lock, lockTimeoutSeconds);
@@ -446,19 +488,19 @@ public final class AuditStore {
   /** Sets the lock timeout of the H2 session in milliseconds, or reads it with {@code null}. */
   static Integer h2LockTimeout(Connection connection, Integer milliseconds) throws SQLException {
     if (milliseconds == null) {
-      try (PreparedStatement select = connection.prepareStatement("call LOCK_TIMEOUT()");
+      try (PreparedStatement select = prepare(connection, "call LOCK_TIMEOUT()");
           ResultSet result = select.executeQuery()) {
         return result.next() ? result.getInt(1) : null;
       }
     }
-    try (PreparedStatement set = connection.prepareStatement("set LOCK_TIMEOUT " + milliseconds.intValue())) {
+    try (PreparedStatement set = prepare(connection, "set LOCK_TIMEOUT " + milliseconds.intValue())) {
       set.execute();
     }
     return milliseconds;
   }
 
   static Head lastRecord(Connection connection, AuditSettings settings, String chainId) throws SQLException {
-    try (PreparedStatement select = connection.prepareStatement("select SEQ_, HASH_ from " + events(settings)
+    try (PreparedStatement select = prepare(connection, "select SEQ_, HASH_ from " + events(settings)
         + " where CHAIN_ID_ = ? and SEQ_ = (select max(SEQ_) from " + events(settings) + " where CHAIN_ID_ = ?)")) {
       select.setString(1, chainId);
       select.setString(2, chainId);
@@ -472,7 +514,7 @@ public final class AuditStore {
   }
 
   static Head readHead(Connection connection, AuditSettings settings, String chainId) throws SQLException {
-    try (PreparedStatement select = connection.prepareStatement(
+    try (PreparedStatement select = prepare(connection, 
         "select SEQ_, HASH_ from " + heads(settings) + " where CHAIN_ID_ = ?")) {
       select.setString(1, chainId);
       try (ResultSet result = select.executeQuery()) {
@@ -489,7 +531,7 @@ public final class AuditStore {
     if (head.sequence > 0) {
       LOG.warn("The head of audit trail chain {} was missing; it is recreated from record {}", head.chainId, head.sequence);
     }
-    try (PreparedStatement insert = connection.prepareStatement(
+    try (PreparedStatement insert = prepare(connection, 
         "insert into " + heads(settings) + " (CHAIN_ID_, SEQ_, HASH_, TIME_) values (?, ?, ?, 0)")) {
       insert.setString(1, head.chainId);
       insert.setLong(2, head.sequence);
@@ -514,7 +556,7 @@ public final class AuditStore {
 
   static void insert(Connection connection, AuditSettings settings, List<AuditRecord> records) throws SQLException {
     boolean national = settings.isNationalCharacterColumns();
-    try (PreparedStatement insert = connection.prepareStatement(
+    try (PreparedStatement insert = prepare(connection, 
         "insert into " + events(settings) + " (" + COLUMNS + ") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
       for (AuditRecord record : records) {
         int i = 1;
@@ -621,6 +663,16 @@ public final class AuditStore {
     return sql + " limit ? offset ?";
   }
 
+  /**
+   * The first rows of an ordered statement, cut in the database. The number is the engine's, not
+   * text of a request: written into the statement, as not every database takes a parameter there.
+   */
+  static String firstRows(AuditSettings settings, String orderedSql, long rows) {
+    return isOffsetFetch(settings.getDatabaseType())
+        ? orderedSql + " offset 0 rows fetch next " + rows + " rows only"
+        : orderedSql + " limit " + rows;
+  }
+
   static boolean isOffsetFetch(String databaseType) {
     if (databaseType == null) {
       return false;
@@ -638,7 +690,7 @@ public final class AuditStore {
     }
     List<Object> parameters = new ArrayList<>();
     String sql = selectSql(settings, query, tenants, firstResult, maxResults, parameters);
-    try (PreparedStatement select = connection(commandContext).prepareStatement(sql)) {
+    try (PreparedStatement select = prepare(connection(commandContext), sql)) {
       bind(select, parameters);
       timeout(select, settings.getQueryTimeoutSeconds());
       select.setFetchSize(Math.min(maxResults, FETCH_SIZE));
@@ -734,7 +786,7 @@ public final class AuditStore {
       List<String> tenants, long limit) {
     List<Object> parameters = new ArrayList<>();
     String sql = countSql(settings, query, tenants, limit, parameters);
-    try (PreparedStatement select = connection(commandContext).prepareStatement(sql)) {
+    try (PreparedStatement select = prepare(connection(commandContext), sql)) {
       bind(select, parameters);
       timeout(select, settings.getQueryTimeoutSeconds());
       try (ResultSet result = select.executeQuery()) {
@@ -822,7 +874,7 @@ public final class AuditStore {
     if (taskId == null) {
       return null;
     }
-    try (PreparedStatement select = connection(commandContext).prepareStatement(
+    try (PreparedStatement select = prepare(connection(commandContext), 
         "select ASSIGNEE_ from " + settings.getTablePrefix() + "ACT_HI_TASKINST where ID_ = ?")) {
       select.setString(1, taskId);
       try (ResultSet result = select.executeQuery()) {
@@ -845,8 +897,8 @@ public final class AuditStore {
       for (Head head : heads(connection, settings)) {
         ids.add(head.chainId);
       }
-      try (PreparedStatement first = connection.prepareStatement("select min(CHAIN_ID_) from " + events(settings));
-          PreparedStatement next = connection.prepareStatement(
+      try (PreparedStatement first = prepare(connection, "select min(CHAIN_ID_) from " + events(settings));
+          PreparedStatement next = prepare(connection, 
               "select min(CHAIN_ID_) from " + events(settings) + " where CHAIN_ID_ > ?")) {
         timeout(first, settings.getQueryTimeoutSeconds());
         timeout(next, settings.getQueryTimeoutSeconds());
@@ -880,7 +932,7 @@ public final class AuditStore {
 
   static List<Head> heads(Connection connection, AuditSettings settings) throws SQLException {
     List<Head> heads = new ArrayList<>();
-    try (PreparedStatement select = connection.prepareStatement("select CHAIN_ID_, SEQ_, HASH_, TIME_ from " + heads(settings));
+    try (PreparedStatement select = prepare(connection, "select CHAIN_ID_, SEQ_, HASH_, TIME_ from " + heads(settings));
         ResultSet result = select.executeQuery()) {
       while (result.next()) {
         heads.add(new Head(result.getString(1), result.getLong(2), result.getString(3), result.getLong(4)));
@@ -901,7 +953,7 @@ public final class AuditStore {
   public static List<AuditRecord> readChain(CommandContext commandContext, AuditSettings settings, String chainId,
       long afterSequence, int limit) {
     List<AuditRecord> records = new ArrayList<>();
-    try (PreparedStatement select = connection(commandContext).prepareStatement(
+    try (PreparedStatement select = prepare(connection(commandContext), 
         "select " + COLUMNS + " from " + events(settings) + " where CHAIN_ID_ = ? and SEQ_ > ? order by SEQ_ asc")) {
       select.setString(1, chainId);
       select.setLong(2, afterSequence);
@@ -921,7 +973,7 @@ public final class AuditStore {
   /** The purge records of a chain, newest first. */
   public static List<AuditRecord> purges(CommandContext commandContext, AuditSettings settings, String chainId) {
     List<AuditRecord> records = new ArrayList<>();
-    try (PreparedStatement select = connection(commandContext).prepareStatement(
+    try (PreparedStatement select = prepare(connection(commandContext), 
         "select " + COLUMNS + " from " + events(settings) + " where CHAIN_ID_ = ? and TYPE_ = ? and ACTION_ = ? order by SEQ_ desc")) {
       select.setString(1, chainId);
       select.setString(2, AuditService.TYPE_AUDIT);
@@ -964,8 +1016,11 @@ public final class AuditStore {
    */
   public static PurgeRange purgeRange(CommandContext commandContext, AuditSettings settings, String chainId, long before,
       int limit) {
-    try (PreparedStatement select = connection(commandContext).prepareStatement(
-        "select SEQ_, TIME_, HASH_ from " + events(settings) + " where CHAIN_ID_ = ? order by SEQ_ asc")) {
+    // cut in the database: with only a row limit of the driver, PostgreSQL and Oracle may plan
+    // for the whole chain (and read it) although a batch needs its first rows only
+    String sql = firstRows(settings,
+        "select SEQ_, TIME_, HASH_ from " + events(settings) + " where CHAIN_ID_ = ? order by SEQ_ asc", limit + 1L);
+    try (PreparedStatement select = prepare(connection(commandContext), sql)) {
       select.setString(1, chainId);
       select.setMaxRows(limit + 1);
       select.setFetchSize(Math.min(limit + 1, FETCH_SIZE));
@@ -1001,7 +1056,7 @@ public final class AuditStore {
 
   /** The record at a position, or {@code null}. */
   public static AuditRecord find(CommandContext commandContext, AuditSettings settings, String chainId, long sequence) {
-    try (PreparedStatement select = connection(commandContext).prepareStatement(
+    try (PreparedStatement select = prepare(connection(commandContext), 
         "select " + COLUMNS + " from " + events(settings) + " where CHAIN_ID_ = ? and SEQ_ = ?")) {
       select.setString(1, chainId);
       select.setLong(2, sequence);
@@ -1015,7 +1070,7 @@ public final class AuditStore {
 
   /** Removes the records of the chain up to the position; how many. */
   public static long deleteThrough(CommandContext commandContext, AuditSettings settings, String chainId, long sequence) {
-    try (PreparedStatement delete = connection(commandContext).prepareStatement(
+    try (PreparedStatement delete = prepare(connection(commandContext), 
         "delete from " + events(settings) + " where CHAIN_ID_ = ? and SEQ_ <= ?")) {
       delete.setString(1, chainId);
       delete.setLong(2, sequence);

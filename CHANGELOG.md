@@ -46,8 +46,42 @@ các mục dưới đây là khác biệt so với bản đó.
   The audit trail page now says so: grant `READ` on `SYSTEM` only to administrators of the whole
   system where tenants must not learn about each other.
 
+### Changed
+
+- **Statement timeout in `production.yml`.** Fasti Run's `production.yml` now sets
+  `camunda.bpm.generic-properties.properties.jdbc-statement-timeout: 300`: a runaway statement
+  no longer holds its connection for good. Lower it once you know your slowest legitimate
+  statement. `FASTI-PERF-007` warns only when no statement timeout is set; `queryMaxResultsLimit`
+  is still named in the message, but no longer asked for, as it breaks clients that list
+  without paging.
+- **Analytics settings in the Spring Boot starter.** `fasti.analytics.*` and
+  `fasti.workload.cache-ttl` now take effect in any Spring Boot application with the Fasti
+  starter, not only in Run and the container image.
+- **Reproducible image layers.** The release image is built with `SOURCE_DATE_EPOCH` set to the
+  time of the release commit and `rewrite-timestamp`, so that unchanged content gives the same
+  layers in every build.
+
 ### Fixed
 
+- **Preferences changed in two browsers.** The web UI stored the whole preference document on
+  every change, so two browsers (or devices) of one user overwrote each other's changes. The
+  server now gives each version an `ETag` and refuses a save over an older one (`412`); the web
+  UI then loads the newer copy, puts its own changed keys on top and saves again. A change made
+  while the server copy is still loading after login is kept, and the notice that the server
+  refused the preferences (too large) is shown also when that happened at the first upload.
+- **Audit trail on PostgreSQL and Oracle: purge reads only what it needs.** The batches of a
+  purge are now cut in the database (`LIMIT` / `FETCH FIRST`), so the planner no longer reads a
+  whole chain for each batch.
+- **Audit trail shutdown.** The last signing pass when the engine closes is bounded by its
+  10 seconds for every statement, not only for lock waits, and the close callback of the audit
+  trail no longer accumulates when one configuration builds engines again.
+- **Static files of the JBoss/WildFly 26 distribution** get the same cache headers as the other
+  distributions, and an error page answered for a cacheable file is never cached for a year.
+- **Smaller fixes.** On SQL Server, an audit statement chosen as deadlock victim (error 1205) is
+  no longer reported as a lock timeout; the metric `fasti.engine.process.instances.ended` is
+  counted once the transaction committed, so a rolled back end is not counted; an audit export
+  is written to a temporary file first and then sent, so a slow download no longer holds a
+  database connection (files of aborted downloads are removed after an hour).
 - **Long filter expressions.** A query expression of a filter (or of a query over REST) longer
   than 10,000 characters, or nested too deeply to evaluate, is rejected with `400 Bad Request`
   instead of failing with a server error (`StackOverflowError`). The error message quotes the

@@ -50,7 +50,10 @@ public class OAuth2AuthenticationProvider extends ContainerBasedAuthenticationPr
       return AuthenticationResult.unsuccessful();
     }
 
-    logger.debug("Authenticated user '{}'", camundaUserId);
-    return AuthenticationResult.successful(camundaUserId);
+    // Fasti: the id the identity service stores, so that the web applications find the
+    // authentication they built for it (and compare ids) the same way as after a password login
+    String userId = BearerTokenAuthenticationProvider.storedUserId(engine, camundaUserId);
+    logger.debug("Authenticated user '{}'", userId);
+    return AuthenticationResult.successful(userId);
   }
 }

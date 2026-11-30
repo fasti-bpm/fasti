@@ -37,7 +37,7 @@ thông báo của các fork Camunda 7 khác.
 | 35 | Câu SQL trong thông báo lỗi | Thông báo lỗi không chứa SQL, stack trace hay đường dẫn (đã kiểm thử ở 1.3). |
 | 48, 50, các notice về thư viện JS | XSS trong ứng dụng AngularJS, thiếu SameSite | Giao diện web mới viết bằng React (tên hiển thị dạng văn bản, CSP dùng nonce). Ứng dụng AngularJS tắt theo mặc định trong image và các bundle Tomcat, WildFly (ứng dụng Spring Boot nhúng vẫn phục vụ chúng trừ khi đặt `fasti.webapp.classic.enabled=false`); cookie phiên có SameSite. |
 | 60, 75, 77 | H2 console trong các bản phân phối | Không triển khai và không phục vụ H2 console (driver H2 có đi kèm cho cơ sở dữ liệu dùng thử). |
-| 85 | User đã xóa vẫn còn đăng nhập | Phiên web kiểm tra lại quyền sau tối đa 5 phút; đăng nhập Basic thành công được nhớ tối đa 30 giây trên mỗi node (`FASTI_REST_AUTH_CACHE_TTL=0` để tắt). |
+| 85 | User đã xóa vẫn còn đăng nhập | Phiên web kiểm tra lại quyền sau tối đa 5 phút; đăng nhập Basic thành công được nhớ tối đa 30 giây trên mỗi node (`FASTI_REST_AUTH_CACHE_TTL=0` để tắt); từ 1.3.3, xóa user hoặc đổi mật khẩu, thành viên nhóm qua engine sẽ chấm dứt việc nhớ đó ngay trên node thực hiện thay đổi. |
 | 99, 83, 57 | Mật khẩu admin, mật khẩu đã băm hoặc cấu hình LDAP xuất hiện trong log | Image truyền mật khẩu admin qua biến môi trường, không qua dòng lệnh, và không ghi mật khẩu vào log (đã kiểm thử ở 1.3). |
 
 Không liên kết với Camunda Services GmbH; Camunda là nhãn hiệu của Camunda Services GmbH.

@@ -177,6 +177,20 @@ public class HttpBasicAuthenticationCacheTest {
   }
 
   @Test
+  public void shouldCheckAgainAfterAnIdentityChangeOfTheEngine() {
+    // a password, user, group or membership changed through this engine (web applications, REST,
+    // Java): the old password or memberships must not keep working until the time to live ends
+    provider.setCacheTimeToLiveMillis(60_000);
+    provider.extractAuthenticatedUser(request("kermit", "secret"), engine);
+
+    dev.fasti.engine.identity.IdentityChanges.changed(identityService);
+    provider.extractAuthenticatedUser(request("kermit", "secret"), engine);
+    provider.extractAuthenticatedUser(request("kermit", "secret"), engine);
+
+    verify(identityService, times(2)).checkPassword("kermit", "secret");
+  }
+
+  @Test
   public void shouldNotKeepACheckThatRanWhileTheCacheWasCleared() {
     provider.setCacheTimeToLiveMillis(60_000);
     // the groups change (and the cache is cleared) while the check reads them

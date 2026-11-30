@@ -80,9 +80,10 @@ phản hồi JSON và từ chối `GET` (không có luồng sự kiện từ má
 - **Xác thực ở mọi yêu cầu.** HTTP basic với người dùng của engine (kèm cơ chế khóa tạm sau
   nhiều lần đăng nhập sai của engine), hoặc bearer token. Không có truy cập ẩn danh, kể cả khi
   REST API của Run chạy không xác thực. `fasti.mcp.basic-auth-enabled=false` chỉ để lại bearer
-  token. Lệnh gọi tool chạy với user id mà engine trả về cho tên đã gõ, nên `JOHN` và `john` là
-  một người dùng cả khi database hoặc LDAP không phân biệt hoa thường (ví dụ trong kiểm tra bốn
-  mắt). Một lần kiểm tra basic thành công được ghi nhớ trong `fasti.mcp.basic-auth-cache-ttl`
+  token. Lệnh gọi tool chạy với user id mà engine trả về cho tên đã gõ hoặc, từ 1.3.3, cho claim
+  user id của token, nên `JOHN` và `john` là một người dùng cả khi database hoặc LDAP không phân
+  biệt hoa thường (ví dụ trong kiểm tra bốn mắt); id của một claim được tra lại mỗi phút một lần.
+  Một lần kiểm tra basic thành công được ghi nhớ trong `fasti.mcp.basic-auth-cache-ttl`
   (30 giây) cùng nhóm và tenant của người dùng, để các lệnh gọi tool của một client không phải
   đọc lại mỗi lần. Cache chỉ giữ hash SHA-256 có salt, không bao giờ giữ mật khẩu; mật khẩu mới
   có hiệu lực ngay, và thay đổi người dùng, nhóm, tenant, thành viên trên node này xoá cache.

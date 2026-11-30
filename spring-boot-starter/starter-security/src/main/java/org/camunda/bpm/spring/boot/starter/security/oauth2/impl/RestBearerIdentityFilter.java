@@ -115,7 +115,8 @@ public class RestBearerIdentityFilter extends OncePerRequestFilter {
       return;
     }
     IdentityService identityService = engine.getIdentityService();
-    String userId = result.getAuthenticatedUser();
+    // the id the identity service stores, as for basic authentication
+    String userId = BearerTokenAuthenticationProvider.storedUserId(engine, result.getAuthenticatedUser());
     List<String> groups = result.getGroups();
     if (groups == null) {
       groups = identityService.createGroupQuery().groupMember(userId).list().stream().map(Group::getId).toList();

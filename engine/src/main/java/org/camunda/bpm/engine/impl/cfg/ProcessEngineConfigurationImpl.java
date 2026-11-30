@@ -1649,6 +1649,8 @@ public abstract class ProcessEngineConfigurationImpl extends ProcessEngineConfig
       if (customPostCommandInterceptorsTxRequired != null) {
         commandInterceptorsTxRequired.addAll(customPostCommandInterceptorsTxRequired);
       }
+      // Fasti: counts committed changes of users, groups and tenants for the caches that read them
+      commandInterceptorsTxRequired.add(new dev.fasti.engine.identity.IdentityChanges.Interceptor());
       commandInterceptorsTxRequired.add(actualCommandExecutor);
     }
   }

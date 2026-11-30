@@ -23,6 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
+import dev.fasti.engine.identity.CanonicalUserIds;
+import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.impl.cfg.StandaloneInMemProcessEngineConfiguration;
 import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
 import org.camunda.bpm.oidc.MockOidcServer;
 import org.camunda.bpm.oidc.OidcSettings;
@@ -78,6 +81,34 @@ public class BearerTokenValidatorTest {
     // camunda-admin only through the admin rule, never because the claim says so
     assertThat(result.getGroups()).containsExactly("camunda-admin", "idp-admins", "sales");
     assertThat(result.getTenants()).containsExactly("t1");
+  }
+
+  @Test
+  public void requestGetsTheUserIdTheEngineStores() {
+    // an identity store that ignores case (H2 IGNORECASE, like LDAP or a _ci collation) finds the
+    // user "alice" for the claim "ALICE": the request runs as "alice", as after a password login
+    StandaloneInMemProcessEngineConfiguration configuration = new StandaloneInMemProcessEngineConfiguration();
+    configuration.setJdbcUrl("jdbc:h2:mem:oidc-bearer-canonical;IGNORECASE=TRUE");
+    configuration.setProcessEngineName("oidc-bearer-canonical");
+    configuration.setDbMetricsReporterActivate(false);
+    ProcessEngine engine = configuration.buildProcessEngine();
+    try {
+      engine.getIdentityService().saveUser(engine.getIdentityService().newUser("alice"));
+      Map<String, Object> claims = Map.of("sub", "a1", "preferred_username", "ALICE", "groups", List.of("sales"),
+          "tenants", List.of("t1"));
+      MockHttpServletRequest request = new MockHttpServletRequest("GET", "/engine-rest/task");
+      request.addHeader("Authorization", "Bearer " + idp.sign(claims, "fasti-rest", 60));
+
+      AuthenticationResult result = provider.extractAuthenticatedUser(request, engine);
+
+      assertThat(result.isAuthenticated()).isTrue();
+      assertThat(result.getAuthenticatedUser()).isEqualTo("alice");
+      assertThat(result.getGroups()).containsExactly("sales");
+      assertThat(result.getTenants()).containsExactly("t1");
+    } finally {
+      CanonicalUserIds.clear();
+      engine.close();
+    }
   }
 
   @Test

@@ -20,7 +20,9 @@ package org.camunda.bpm.spring.boot.starter.security.oauth2.impl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import dev.fasti.engine.identity.CanonicalUserIds;
 import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
 import org.camunda.bpm.engine.rest.security.auth.impl.HttpBasicAuthenticationProvider;
 import org.springframework.security.core.Authentication;
@@ -49,9 +51,34 @@ public class BearerTokenAuthenticationProvider extends HttpBasicAuthenticationPr
       if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication) || !authentication.isAuthenticated()) {
         return AuthenticationResult.unsuccessful();
       }
-      return fromJwt(jwtAuthentication);
+      AuthenticationResult result = fromJwt(jwtAuthentication);
+      // the id the identity store keeps for the claim, as for basic authentication
+      return tokenIsTheIdentityStore(engine) ? result : withCanonicalUserId(result, engine);
     }
     return super.extractAuthenticatedUser(request, engine);
+  }
+
+  /**
+   * The id the identity store of the engine keeps for a claim ({@link CanonicalUserIds}), or the
+   * claim itself where the token is the identity store.
+   *
+   * @throws RuntimeException if the identity store fails
+   */
+  public static String storedUserId(ProcessEngine engine, String userId) {
+    return tokenIsTheIdentityStore(engine) ? userId : CanonicalUserIds.of(engine, userId);
+  }
+
+  /**
+   * Whether the engine reads users, groups and tenants from the token of the request
+   * ({@link OAuth2IdentityProvider}). Its queries match the claim exactly, so the claim is the
+   * id; the stored spelling of another store would make the user unknown to it. A lookup from a
+   * request without a token (MCP, basic authentication) reaches the database and must not
+   * decide the id of a request with one, so the cache is not used either.
+   */
+  public static boolean tokenIsTheIdentityStore(ProcessEngine engine) {
+    return engine != null
+        && engine.getProcessEngineConfiguration() instanceof ProcessEngineConfigurationImpl configuration
+        && configuration.getIdentityProviderSessionFactory() instanceof OAuth2IdentityProviderFactory;
   }
 
   /**

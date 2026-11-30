@@ -32,6 +32,7 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+import dev.fasti.engine.identity.CanonicalUserIds;
 import org.camunda.bpm.engine.AuthorizationService;
 import org.camunda.bpm.engine.IdentityService;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -98,13 +99,15 @@ public class OidcAuthenticationFilter extends ContainerBasedAuthenticationFilter
     if (authentications == null) {
       authentications = AuthenticationUtil.getAuthsFromSession(session);
     }
+    // the id the identity service stores, as for a password login
+    String userId = CanonicalUserIds.of(engine, login.getUserId());
     boolean built = false;
     synchronized (session) {
       Authentication current = authentications.getAuthenticationForProcessEngine(engineName);
       Long builtAt = login.getBuiltAt().get(engine.getName());
       boolean stale = builtAt == null || System.currentTimeMillis() - builtAt > refreshMillis;
-      if (current == null || !login.getUserId().equals(current.getIdentityId()) || stale) {
-        authentications.addOrReplace(createAuthentication(engine, login));
+      if (current == null || !userId.equals(current.getIdentityId()) || stale) {
+        authentications.addOrReplace(createAuthentication(engine, login, userId));
         login.getBuiltAt().put(engine.getName(), System.currentTimeMillis());
         AuthenticationUtil.updateSession(session, authentications);
         built = true;
@@ -117,7 +120,7 @@ public class OidcAuthenticationFilter extends ContainerBasedAuthenticationFilter
     // the authentication filter has already set the engine identity of this
     // request, without the authentication built just now
     IdentityService identityService = engine.getIdentityService();
-    identityService.setAuthentication(login.getUserId(), groups(engine, login), tenants(engine, login));
+    identityService.setAuthentication(userId, groups(engine, login, userId), tenants(engine, login, userId));
     try {
       chain.doFilter(request, response);
     } finally {
@@ -142,9 +145,13 @@ public class OidcAuthenticationFilter extends ContainerBasedAuthenticationFilter
   }
 
   protected UserAuthentication createAuthentication(ProcessEngine engine, OidcLogin login) {
-    String userId = login.getUserId();
-    List<String> groups = groups(engine, login);
-    List<String> tenants = tenants(engine, login);
+    return createAuthentication(engine, login, CanonicalUserIds.of(engine, login.getUserId()));
+  }
+
+  /** The authentication of the login for the engine, under the user id the engine stores. */
+  protected UserAuthentication createAuthentication(ProcessEngine engine, OidcLogin login, String userId) {
+    List<String> groups = groups(engine, login, userId);
+    List<String> tenants = tenants(engine, login, userId);
     IdentityService identityService = engine.getIdentityService();
     // checked without the identity of the request, as AuthenticationUtil does
     identityService.clearAuthentication();
@@ -167,10 +174,18 @@ public class OidcAuthenticationFilter extends ContainerBasedAuthenticationFilter
 
   /** Groups from the claims or, if they are not mapped, those of the database. */
   protected List<String> groups(ProcessEngine engine, OidcLogin login) {
-    return login.getGroups() != null ? login.getGroups() : AuthenticationUtil.getGroupsOfUser(engine, login.getUserId());
+    return groups(engine, login, login.getUserId());
+  }
+
+  protected List<String> groups(ProcessEngine engine, OidcLogin login, String userId) {
+    return login.getGroups() != null ? login.getGroups() : AuthenticationUtil.getGroupsOfUser(engine, userId);
   }
 
   protected List<String> tenants(ProcessEngine engine, OidcLogin login) {
-    return login.getTenants() != null ? login.getTenants() : AuthenticationUtil.getTenantsOfUser(engine, login.getUserId());
+    return tenants(engine, login, login.getUserId());
+  }
+
+  protected List<String> tenants(ProcessEngine engine, OidcLogin login, String userId) {
+    return login.getTenants() != null ? login.getTenants() : AuthenticationUtil.getTenantsOfUser(engine, userId);
   }
 }

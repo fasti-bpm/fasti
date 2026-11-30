@@ -51,8 +51,11 @@ Both count, which is the stricter reading. A step that ended otherwise (cancelle
 boundary event, deleted with its instance, ended with a BPMN error) was not done.
 
 User ids are compared exactly, after the login has replaced the name as typed with the id the
-identity service stores (the webapp login and, from 1.3.2, REST Basic authentication), so `john`
-and `JOHN` are one person even where the identity provider ignores case (LDAP, SQL Server with its default collation).
+identity service stores (the webapp login and, from 1.3.2, REST Basic authentication; from 1.3.3
+also bearer tokens and single sign-on), so `john` and `JOHN` are one person even where the
+identity provider ignores case (LDAP, SQL Server with its default collation). Where the engine
+reads users from the token itself (the OAuth2 identity provider of the Spring Boot starter), the
+token claim is the id.
 
 With [substitutes during absence](absence.md), the substitute who held and completed a step
 is the one who did it, not the absent user.

@@ -32,6 +32,9 @@ import jakarta.servlet.FilterChain;
 
 import org.camunda.bpm.engine.IdentityService;
 import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.identity.User;
+import org.camunda.bpm.engine.identity.UserQuery;
+import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
 import org.camunda.bpm.spring.boot.starter.security.oauth2.FastiOidcProperties;
 import org.camunda.bpm.spring.boot.starter.security.oauth2.OAuth2Properties;
 import org.junit.After;
@@ -53,6 +56,13 @@ public class RestBearerIdentityFilterTest {
   @Before
   public void setUp() {
     when(engine.getIdentityService()).thenReturn(identityService);
+    when(second.getIdentityService()).thenReturn(secondIdentity);
+    // stores without users of the claimed ids: the claim is the id
+    for (IdentityService store : List.of(identityService, secondIdentity)) {
+      UserQuery none = mock(UserQuery.class);
+      when(store.createUserQuery()).thenReturn(none);
+      when(none.userId(any())).thenReturn(none);
+    }
     previous = OidcClaimMapper.current();
     OAuth2Properties oAuth2Properties = new OAuth2Properties();
     FastiOidcProperties properties = new FastiOidcProperties();
@@ -91,6 +101,63 @@ public class RestBearerIdentityFilterTest {
         .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
     SecurityContextHolder.getContext().setAuthentication(
         new JwtAuthenticationToken(jwt, AuthorityUtils.NO_AUTHORITIES, "alice"));
+  }
+
+  private void authenticateJwt(String subject) {
+    Jwt jwt = Jwt.withTokenValue("t").header("alg", "RS256").subject(subject)
+        .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
+    SecurityContextHolder.getContext().setAuthentication(
+        new JwtAuthenticationToken(jwt, AuthorityUtils.NO_AUTHORITIES, subject));
+  }
+
+  /** An identity store that ignores case: it finds the user "alice" for "ALICE". */
+  private void storesAliceInLowerCase(IdentityService identityService) {
+    UserQuery query = mock(UserQuery.class);
+    when(identityService.createUserQuery()).thenReturn(query);
+    when(query.userId("ALICE")).thenReturn(query);
+    User stored = mock(User.class);
+    when(stored.getId()).thenReturn("alice");
+    when(query.singleResult()).thenReturn(stored);
+  }
+
+  @Test
+  public void setsTheUserIdTheIdentityServiceStores() throws Exception {
+    storesAliceInLowerCase(identityService);
+    authenticateJwt("ALICE");
+
+    filter().doFilter(request("/engine-rest/task"), new MockHttpServletResponse(), mock(FilterChain.class));
+
+    verify(identityService).setAuthentication(org.mockito.ArgumentMatchers.eq("alice"), any(), any());
+  }
+
+  @Test
+  public void failsWhenTheIdentityStoreCannotBeRead() throws Exception {
+    UserQuery query = mock(UserQuery.class);
+    when(identityService.createUserQuery()).thenReturn(query);
+    when(query.userId("ALICE")).thenReturn(query);
+    when(query.singleResult()).thenThrow(new org.camunda.bpm.engine.ProcessEngineException("LDAP unavailable"));
+    authenticateJwt("ALICE");
+    FilterChain chain = mock(FilterChain.class);
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+        filter().doFilter(request("/engine-rest/task"), new MockHttpServletResponse(), chain))
+        .hasMessageContaining("LDAP unavailable");
+
+    verify(chain, never()).doFilter(any(), any());
+    verify(identityService, never()).setAuthentication(any(), any(), any());
+  }
+
+  @Test
+  public void providerReturnsTheUserIdTheIdentityServiceStores() {
+    storesAliceInLowerCase(identityService);
+    authenticateJwt("ALICE");
+    MockHttpServletRequest request = request("/engine-rest/task");
+    request.addHeader("Authorization", "Bearer t");
+
+    AuthenticationResult result = new BearerTokenAuthenticationProvider().extractAuthenticatedUser(request, engine);
+
+    assertThat(result.isAuthenticated()).isTrue();
+    assertThat(result.getAuthenticatedUser()).isEqualTo("alice");
   }
 
   @Test

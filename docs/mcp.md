@@ -81,8 +81,10 @@ response and refuses `GET` (no server-to-client event stream) with 405.
   engine's lockout after failed logins), or bearer tokens. There is no anonymous access, also
   when the REST API of Run runs without authentication. `fasti.mcp.basic-auth-enabled=false`
   leaves bearer tokens only. A tool call acts as the user id the engine returns for the typed
-  name, so `JOHN` and `john` are one user also where the database or LDAP ignores case (for
-  example in four-eyes checks). A successful basic check is remembered for
+  name or, from 1.3.3, for the user id claim of the token, so `JOHN` and `john` are one user also
+  where the database or LDAP ignores case (for example in four-eyes checks); the id of a claim is
+  looked up once a minute.
+  A successful basic check is remembered for
   `fasti.mcp.basic-auth-cache-ttl` (30 s) with the groups and tenants of the user, so a client's
   tool calls do not read them each time. The cache keeps a salted SHA-256 hash, never the
   password; a new password takes effect at once, and changes of users, groups, tenants and

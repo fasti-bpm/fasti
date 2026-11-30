@@ -58,6 +58,34 @@ class BearerMcpAuthenticatorTest {
   }
 
   @Test
+  void usesTheUserIdTheIdentityServiceStores() {
+    // an identity store that ignores case finds "alice" for the claim "ALICE": the four-eyes
+    // rule and task assignment must see the same id as after a password login
+    JwtDecoder upperCase = token -> Jwt.withTokenValue(token).header("alg", "RS256").subject("ALICE")
+        .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
+    ProcessEngine engine = engine();
+    org.camunda.bpm.engine.identity.User stored = mock(org.camunda.bpm.engine.identity.User.class);
+    when(stored.getId()).thenReturn("alice");
+    when(engine.getIdentityService().createUserQuery().userId("ALICE").singleResult()).thenReturn(stored);
+
+    McpIdentity identity = new BearerMcpAuthenticator(upperCase, null, null).authenticate("Bearer t", engine);
+
+    assertThat(identity.userId()).isEqualTo("alice");
+    assertThat(identity.groups()).containsExactly("staff");
+  }
+
+  @Test
+  void reportsAnUnreadableIdentityStoreAsUnavailable() {
+    ProcessEngine engine = engine();
+    when(engine.getIdentityService().createUserQuery().userId("alice").singleResult())
+        .thenThrow(new org.camunda.bpm.engine.ProcessEngineException("LDAP unavailable"));
+    BearerMcpAuthenticator authenticator = new BearerMcpAuthenticator(DECODER, "preferred_username", null);
+
+    assertThatThrownBy(() -> authenticator.authenticate("Bearer good", engine))
+        .isInstanceOf(McpAuthenticationUnavailableException.class);
+  }
+
+  @Test
   void mapsAValidTokenToTheUserOfTheConfiguredClaim() {
     BearerMcpAuthenticator authenticator = new BearerMcpAuthenticator(DECODER, "preferred_username", null);
 

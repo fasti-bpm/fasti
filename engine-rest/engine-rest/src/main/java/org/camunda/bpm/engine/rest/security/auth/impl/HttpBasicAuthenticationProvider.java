@@ -28,6 +28,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import dev.fasti.engine.identity.CanonicalUserIds;
+import dev.fasti.engine.identity.IdentityChanges;
 import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.ProcessEngineException;
 import org.camunda.bpm.engine.identity.Group;
@@ -50,9 +52,12 @@ import javax.ws.rs.core.HttpHeaders;
  * successful check is remembered for that time together with the groups and tenants of the user,
  * so that repeated requests with the same credentials do not read the user, its groups and its
  * tenants again. The cache holds a salted SHA-256 hash of engine, user name and password, never
- * the password. A new password takes effect at once (it is another key); a deleted or locked
- * user, changed memberships and the old password after a change stop working after the time to
- * live at the latest. Failed checks are never cached. Off by default (time to live 0).
+ * the password. A new password takes effect at once (it is another key). Changes of users,
+ * groups, tenants and memberships made through this engine (web applications, REST, Java; see
+ * {@link IdentityChanges}) drop the cached checks at once, so the old password, a deleted user
+ * and changed memberships stop working; a lockout after failed logins and changes made on another
+ * node or directly in LDAP take effect after the time to live at the latest. Failed checks are
+ * never cached. Off by default (time to live 0).
  * </p>
  * <p>
  * Fasti: after a successful check the user name as typed is replaced by the id the identity
@@ -90,12 +95,20 @@ public class HttpBasicAuthenticationProvider implements AuthenticationProvider {
     final List<String> groups;
     final List<String> tenants;
     final long expiresAtNanos;
+    /** Fasti: the {@link IdentityChanges#generation} the check was read under. */
+    final long identityGeneration;
 
     CachedIdentity(String userId, List<String> groups, List<String> tenants, long expiresAtNanos) {
+      this(userId, groups, tenants, expiresAtNanos, 0);
+    }
+
+    CachedIdentity(String userId, List<String> groups, List<String> tenants, long expiresAtNanos,
+        long identityGeneration) {
       this.userId = userId;
       this.groups = Collections.unmodifiableList(new ArrayList<>(groups));
       this.tenants = Collections.unmodifiableList(new ArrayList<>(tenants));
       this.expiresAtNanos = expiresAtNanos;
+      this.identityGeneration = identityGeneration;
     }
 
     boolean isExpired(long nowNanos) {
@@ -179,12 +192,32 @@ public class HttpBasicAuthenticationProvider implements AuthenticationProvider {
     return userName;
   }
 
+  /**
+   * Fasti: the result with the user id the identity service of the engine stores for an id that
+   * came from a token claim, as a password login gets it ({@link CanonicalUserIds}); groups and
+   * tenants are kept.
+   */
+  public static AuthenticationResult withCanonicalUserId(AuthenticationResult result, ProcessEngine engine) {
+    if (result == null || !result.isAuthenticated()) {
+      return result;
+    }
+    String userId = CanonicalUserIds.of(engine, result.getAuthenticatedUser());
+    if (userId == null || userId.equals(result.getAuthenticatedUser())) {
+      return result;
+    }
+    AuthenticationResult canonical = AuthenticationResult.successful(userId);
+    canonical.setGroups(result.getGroups());
+    canonical.setTenants(result.getTenants());
+    return canonical;
+  }
+
   /** Fasti: the check through the cache, see the class comment. */
   protected AuthenticationResult authenticateCached(ProcessEngine engine, String userName, String password) {
     String key = cacheKey(engine.getName(), userName, password);
     long now = System.nanoTime();
     CachedIdentity cached = cache.get(key);
-    if (cached != null && !cached.isExpired(now)) {
+    long identityGeneration = IdentityChanges.generation(engine);
+    if (cached != null && !cached.isExpired(now) && cached.identityGeneration == identityGeneration) {
       return successful(cached);
     }
     if (cached != null) {
@@ -197,7 +230,7 @@ public class HttpBasicAuthenticationProvider implements AuthenticationProvider {
     // the key stays the name as typed (each spelling is checked once), the entry the stored id
     String userId = canonicalUserId(engine, userName);
     CachedIdentity identity = new CachedIdentity(userId, groupsOfUser(engine, userId),
-        tenantsOfUser(engine, userId), now + cacheTimeToLiveMillis * 1_000_000L);
+        tenantsOfUser(engine, userId), now + cacheTimeToLiveMillis * 1_000_000L, identityGeneration);
     if (cache.size() >= CACHE_MAX_ENTRIES) {
       cache.values().removeIf(entry -> entry.isExpired(now));
       if (cache.size() >= CACHE_MAX_ENTRIES) {

@@ -37,7 +37,7 @@ the advisories of other Camunda 7 forks.
 | 35 | SQL statements in error messages | Error responses carry no SQL, stack traces or paths (tested in 1.3). |
 | 48, 50, third-party JS notices | XSS in the AngularJS web applications, missing SameSite | The new web UI is React (names rendered as text, nonce-based CSP). The AngularJS applications are off by default in the container image and the Tomcat and WildFly bundles (embedded Spring Boot applications still serve them unless `fasti.webapp.classic.enabled=false`); session cookies are SameSite. |
 | 60, 75, 77 | H2 console in the distributions | No H2 console is deployed or served (the H2 driver is shipped for the evaluation database). |
-| 85 | Deleted users stay signed in | A web session re-reads the user's authorizations after at most 5 minutes; a successful Basic login is remembered for at most 30 s per node (`FASTI_REST_AUTH_CACHE_TTL=0` turns it off). |
+| 85 | Deleted users stay signed in | A web session re-reads the user's authorizations after at most 5 minutes; a successful Basic login is remembered for at most 30 s per node (`FASTI_REST_AUTH_CACHE_TTL=0` turns it off); from 1.3.3, deleting the user or changing their password or memberships through the engine ends that at once on the node that made the change. |
 | 99, 83, 57 | Admin password, hashed password or LDAP settings in the logs | The image passes the admin password through the environment, not the command line, and logs no passwords (tested in 1.3). |
 
 Not affiliated with Camunda Services GmbH; Camunda is a trademark of Camunda Services GmbH.

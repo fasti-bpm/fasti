@@ -18,24 +18,11 @@ package dev.fasti.spring.boot.mcp.auth;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
+import dev.fasti.engine.identity.IdentityChanges;
 import org.camunda.bpm.engine.impl.cfg.AbstractProcessEnginePlugin;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.camunda.bpm.engine.impl.cfg.TransactionState;
-import org.camunda.bpm.engine.impl.cmd.CreateMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.CreateTenantGroupMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.CreateTenantUserMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteGroupCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteTenantCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteTenantGroupMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteTenantUserMembershipCmd;
-import org.camunda.bpm.engine.impl.cmd.DeleteUserCmd;
-import org.camunda.bpm.engine.impl.cmd.SaveGroupCmd;
-import org.camunda.bpm.engine.impl.cmd.SaveTenantCmd;
-import org.camunda.bpm.engine.impl.cmd.SaveUserCmd;
-import org.camunda.bpm.engine.impl.cmd.UnlockUserCmd;
 import org.camunda.bpm.engine.impl.context.Context;
 import org.camunda.bpm.engine.impl.interceptor.Command;
 import org.camunda.bpm.engine.impl.interceptor.CommandContext;
@@ -44,16 +31,10 @@ import org.camunda.bpm.engine.impl.interceptor.CommandInterceptor;
 /**
  * Runs an action after a transaction that changed users, groups, tenants or memberships through
  * the identity service of this engine committed, whichever API it came from (REST, web
- * applications, Java). It clears the cache of {@link BasicMcpAuthenticator}.
+ * applications, Java; the same commands as {@link IdentityChanges}). It clears the cache of
+ * {@link BasicMcpAuthenticator}.
  */
 public class IdentityChangePlugin extends AbstractProcessEnginePlugin {
-
-  protected static final Set<Class<?>> IDENTITY_CHANGES = Set.of(
-      SaveUserCmd.class, DeleteUserCmd.class, UnlockUserCmd.class,
-      SaveGroupCmd.class, DeleteGroupCmd.class, CreateMembershipCmd.class, DeleteMembershipCmd.class,
-      SaveTenantCmd.class, DeleteTenantCmd.class,
-      CreateTenantUserMembershipCmd.class, DeleteTenantUserMembershipCmd.class,
-      CreateTenantGroupMembershipCmd.class, DeleteTenantGroupMembershipCmd.class);
 
   protected final Runnable onChange;
 
@@ -75,7 +56,7 @@ public class IdentityChangePlugin extends AbstractProcessEnginePlugin {
     @Override
     public <T> T execute(Command<T> command) {
       T result = next.execute(command);
-      if (IDENTITY_CHANGES.contains(command.getClass())) {
+      if (IdentityChanges.isIdentityChange(command)) {
         CommandContext commandContext = Context.getCommandContext();
         if (commandContext != null) {
           commandContext.getTransactionContext()

@@ -20,6 +20,7 @@ import java.util.function.Function;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import dev.fasti.engine.identity.CanonicalUserIds;
 import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
 import org.camunda.bpm.spring.boot.starter.security.oauth2.impl.BearerTokenAuthenticationProvider;
@@ -90,8 +91,15 @@ public class BearerMcpAuthenticator implements McpAuthenticator {
     if (!result.isAuthenticated()) {
       return null;
     }
-    return McpIdentity.resolve(engine.getIdentityService(), result.getAuthenticatedUser(), result.getGroups(),
-        result.getTenants());
+    // the id the identity store keeps for the claim, as for basic authentication; a request
+    // must not go on under an id the store did not confirm
+    String userId;
+    try {
+      userId = CanonicalUserIds.of(engine, result.getAuthenticatedUser());
+    } catch (RuntimeException e) {
+      throw new McpAuthenticationUnavailableException("The identity store cannot be read", e);
+    }
+    return McpIdentity.resolve(engine.getIdentityService(), userId, result.getGroups(), result.getTenants());
   }
 
   /** A failure to reach the identity provider, as opposed to an invalid token. */

@@ -63,7 +63,7 @@ public class OidcBearerAuthenticationProvider extends HttpBasicAuthenticationPro
   @Override
   public AuthenticationResult extractAuthenticatedUser(HttpServletRequest request, ProcessEngine engine) {
     if (hasBearerToken(request)) {
-      return fromToken(request.getHeader("Authorization").substring(BEARER_PREFIX.length()).trim());
+      return withCanonicalUserId(fromToken(request.getHeader("Authorization").substring(BEARER_PREFIX.length()).trim()), engine);
     }
     if (basicEnabled) {
       return super.extractAuthenticatedUser(request, engine);

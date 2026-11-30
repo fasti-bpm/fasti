@@ -111,10 +111,14 @@ jobs:
       - name: Build the modules the integration tests need
         run: >-
           ./mvnw -B -ntp install -DskipTests -P '!frontend-next-tests'
-          -pl spring-boot-starter/starter,spring-boot-starter/starter-rest,spring-boot-starter/starter-security,spring-boot-starter/starter-mcp,spring-boot-starter/starter-test,spring-boot-starter/starter-client/spring,spring-boot-starter/starter-client/spring-boot,spring-boot-starter/starter-webapp-core,spring-boot-starter/starter-webapp,examples/invoice-jakarta,qa/integration-tests-webapps/integration-tests
+          -pl spring-boot-starter/starter,spring-boot-starter/starter-rest,spring-boot-starter/starter-security,spring-boot-starter/starter-mcp,spring-boot-starter/starter-test,spring-boot-starter/starter-client/spring,spring-boot-starter/starter-client/spring-boot,spring-boot-starter/starter-webapp-core,spring-boot-starter/starter-webapp
           -am
+      # without the webapp QA (starter-qa/integration-test-webapp): it runs the browser tests of the
+      # classic web applications (Selenium), which are off by default
       - name: Run the integration tests
-        run: ./mvnw -B -ntp -fae verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
+        run: >-
+          ./mvnw -B -ntp -fae verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
+          -pl '!starter-qa/integration-test-webapp,!starter-qa/integration-test-webapp/invoice-example,!starter-qa/integration-test-webapp/runtime'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

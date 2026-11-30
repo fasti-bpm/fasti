@@ -12,6 +12,52 @@ các mục dưới đây là khác biệt so với bản đó.
 
 ## [Unreleased]
 
+### Security
+
+- **User-id spelling with bearer tokens and single sign-on.** 1.3.2 gave REST Basic and MCP
+  Basic logins the id the identity service stores; bearer tokens (REST in Run, the Spring Boot
+  starter and the Tomcat bundle, MCP) and the single sign-on of the web applications now get it
+  as well. With an identity store that ignores case (LDAP, a case-insensitive database
+  collation), a token whose claim says `JOHN` acts as `john`, so the four-eyes rule and task
+  assignment see one person whichever way they sign in. The id is looked up once a minute per
+  spelling, not on every request; if the identity store cannot be read, the request fails
+  instead of going on under the claim. Where the engine reads users from the token itself (the
+  OAuth2 identity provider of the starter, on by default with single sign-on), the claim stays
+  the id, as before.
+- **Substitutes during absence get only tasks they could work on.** Assigning a task, or adding
+  a candidate user, gives that user access to it; a user could so far choose any user they may
+  see as substitute and route their tasks, with the data in them, to that person. A task now
+  stays with the absent user, with a comment saying why, when the substitute is not a member of
+  its tenant or, with authorization checks on, may not read it (`READ` on the task or
+  `READ_TASK` on its process definition). The handover counts such tasks in the new field
+  `notForSubstitute`. Absences are stored under the ids the identity store keeps, so an
+  absence set for `ALICE` applies to tasks of `alice`.
+- **REST Basic cache and identity changes in the web applications.** The cache of successful
+  Basic logins (`fasti.rest.auth-cache-ttl`, 30 s) is now dropped whenever users, passwords,
+  groups, tenants or memberships change through the engine of the node, whichever way: the
+  admin web application as well as the REST API and Java. A changed password or a removed
+  membership no longer keeps working for up to 30 s. The cache of stored user ids for tokens
+  follows the same changes.
+- **Absence and four-eyes.** A task whose four-eyes rule excludes the substitute (who completed
+  a step it checks) is no longer assigned to them during an absence: it stays with the absent
+  user, with a comment, instead of landing with someone who may not complete it.
+- **Audit verification across tenants (documented).** Verifying the audit trail covers the
+  chains of every tenant and returns record counts, positions and hashes, never record content.
+  The audit trail page now says so: grant `READ` on `SYSTEM` only to administrators of the whole
+  system where tenants must not learn about each other.
+
+### Fixed
+
+- **Long filter expressions.** A query expression of a filter (or of a query over REST) longer
+  than 10,000 characters, or nested too deeply to evaluate, is rejected with `400 Bad Request`
+  instead of failing with a server error (`StackOverflowError`). The error message quotes the
+  first 200 characters of the expression.
+- **MCP `get_task` and many variables.** When a task saw more variables than
+  `fasti.mcp.max-variables` through variables of the same name in several scopes, the answer
+  could omit `variablesTruncated`, and the last variable listed could show the value of an outer
+  scope instead of the one the task sees. The answer now says when it is cut and lists only
+  variables whose visible value was read.
+
 ## [1.3.2] - 2026-11-27
 
 Maintenance release from a full review of the 1.3.1 code (engine features, engine performance,

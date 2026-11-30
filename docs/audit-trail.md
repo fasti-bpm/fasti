@@ -315,8 +315,11 @@ answer `400` when the audit trail is off.
 **Tenants**: a reader who is not an administrator sees, counts and exports only the records of
 the tenants of the authentication and the records without tenant (deployments and operations
 without tenant, checkpoints, verifications, exports, purges), as the queries of the engine do
-while its tenant check is on. Verifying always covers whole chains; it returns positions and
-hashes, not records.
+while its tenant check is on. Verifying is not limited by tenant: it always covers whole chains,
+of every tenant, and returns record counts, positions and hashes (never the content of a record),
+so it tells how much was recorded and where a chain breaks across all tenants. It is meant for
+administrators of the whole system: in a setup where tenants must not learn about each other,
+grant `READ` on `SYSTEM` only to them, and let tenant users read their records instead.
 
 **Errors**: when the database fails, the response names what could not be done ("The audit trail
 could not read records"), never the message of the database; that is in the server log. Queries

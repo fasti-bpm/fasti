@@ -304,8 +304,11 @@ cấu hình mặc định của Fasti BPM Run (container image thì bật). Mọ
 **Tenant**: người đọc không phải quản trị viên chỉ xem, đếm và xuất được bản ghi của các tenant
 trong phiên xác thực của mình và các bản ghi không có tenant (deployment và thao tác không có
 tenant, điểm kiểm tra, lần kiểm tra, lần xuất, lần dọn), như các truy vấn của engine khi việc
-kiểm tra tenant đang bật. Việc kiểm tra luôn bao trùm cả chuỗi; nó trả về vị trí và mã băm, không
-trả về bản ghi.
+kiểm tra tenant đang bật. Việc kiểm tra không bị giới hạn theo tenant: nó luôn bao trùm cả chuỗi,
+của mọi tenant, và trả về số bản ghi, vị trí và mã băm (không bao giờ trả nội dung bản ghi), nên nó
+cho biết đã ghi bao nhiêu và chuỗi bị đứt ở đâu trên mọi tenant. Việc này dành cho quản trị viên
+của toàn hệ thống: khi các tenant không được biết về nhau, chỉ cấp `READ` trên `SYSTEM` cho họ, còn
+người dùng của tenant thì đọc bản ghi của mình.
 
 **Lỗi**: khi cơ sở dữ liệu lỗi, phản hồi chỉ nêu việc không làm được ("The audit trail could not
 read records"), không bao giờ nêu thông báo của cơ sở dữ liệu; thông báo đó nằm trong log máy

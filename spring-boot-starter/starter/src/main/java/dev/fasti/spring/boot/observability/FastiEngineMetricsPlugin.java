@@ -33,6 +33,9 @@ import org.camunda.bpm.engine.impl.bpmn.parser.AbstractBpmnParseListener;
 import org.camunda.bpm.engine.impl.bpmn.parser.BpmnParseListener;
 import org.camunda.bpm.engine.impl.cfg.AbstractProcessEnginePlugin;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.cfg.TransactionState;
+import org.camunda.bpm.engine.impl.context.Context;
+import org.camunda.bpm.engine.impl.interceptor.CommandContext;
 import org.camunda.bpm.engine.impl.persistence.entity.ExecutionEntity;
 import org.camunda.bpm.engine.impl.persistence.entity.ProcessDefinitionEntity;
 import org.camunda.bpm.engine.impl.util.xml.Element;
@@ -213,7 +216,16 @@ public class FastiEngineMetricsPlugin extends AbstractProcessEnginePlugin implem
           && !entity.getId().equals(entity.getRootProcessInstanceId())) {
         return;
       }
-      (execution.isCanceled() ? canceled : completed).increment();
+      Counter counter = execution.isCanceled() ? canceled : completed;
+      // Fasti: once the transaction committed, so that a retried job or a rolled back command
+      // does not count the same end twice
+      CommandContext commandContext = Context.getCommandContext();
+      if (commandContext == null) {
+        counter.increment();
+      } else {
+        commandContext.getTransactionContext()
+            .addTransactionListener(TransactionState.COMMITTED, committed -> counter.increment());
+      }
     }
   }
 }

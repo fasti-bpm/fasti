@@ -77,15 +77,49 @@ public class FastiEngineMetricsTest {
         .serviceTask("ok").camundaAsyncBefore().camundaExpression("${true}")
         .serviceTask("broken").camundaAsyncBefore().camundaClass("dev.fasti.does.not.Exist")
         .endEvent().done();
+    // the end of the instance is rolled back: a listener after the counting one fails
+    BpmnModelInstance failingEnd = Bpmn.createExecutableProcess("metricsFailingEnd")
+        .camundaHistoryTimeToLive(1)
+        .startEvent().userTask("task").endEvent().done();
+    org.camunda.bpm.model.bpmn.instance.Process process = failingEnd.getModelElementById("metricsFailingEnd");
+    org.camunda.bpm.model.bpmn.instance.ExtensionElements extensions =
+        failingEnd.newInstance(org.camunda.bpm.model.bpmn.instance.ExtensionElements.class);
+    org.camunda.bpm.model.bpmn.instance.camunda.CamundaExecutionListener listener =
+        failingEnd.newInstance(org.camunda.bpm.model.bpmn.instance.camunda.CamundaExecutionListener.class);
+    listener.setCamundaEvent("end");
+    listener.setCamundaClass(FailingEndListener.class.getName());
+    extensions.addChildElement(listener);
+    process.setExtensionElements(extensions);
     deployments.add(repositoryService.createDeployment()
         .addModelInstance("metricsUserTask.bpmn", userTask)
         .addModelInstance("metricsAsync.bpmn", asyncTasks)
+        .addModelInstance("metricsFailingEnd.bpmn", failingEnd)
         .deploy().getId());
   }
 
   @After
   public void undeploy() {
     deployments.forEach(id -> repositoryService.deleteDeployment(id, true));
+  }
+
+  public static class FailingEndListener implements org.camunda.bpm.engine.delegate.ExecutionListener {
+    @Override
+    public void notify(org.camunda.bpm.engine.delegate.DelegateExecution execution) {
+      throw new IllegalStateException("the end fails");
+    }
+  }
+
+  @Test
+  public void shouldNotCountAnEndThatWasRolledBack() {
+    String instance = runtimeService.startProcessInstanceByKey("metricsFailingEnd").getId();
+    double completed = counter("fasti.engine.process.instances.ended", "state", "completed");
+    String task = taskService.createTaskQuery().processInstanceId(instance).singleResult().getId();
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> taskService.complete(task))
+        .hasMessageContaining("the end fails");
+
+    assertThat(counter("fasti.engine.process.instances.ended", "state", "completed")).isEqualTo(completed);
+    runtimeService.deleteProcessInstance(instance, "test", true, true);
   }
 
   @Test

@@ -11,6 +11,10 @@
  * browsers: they are loaded from the server (per user and engine) and every
  * change is sent back. The local storage stays the working copy, so the
  * preferences keep working when the server cannot be reached.
+ *
+ * Each upload names the server version it builds on (`If-Match`). If another
+ * browser stored a newer one meanwhile, the server refuses (412): the newer copy
+ * is loaded, the keys changed here are put on top of it, and the result is sent.
  */
 import { isApiError } from '../api/http';
 
@@ -48,9 +52,20 @@ export type PreferenceDocument = Record<string, unknown>;
 
 export interface PreferenceRemote {
   load: () => Promise<PreferenceDocument>;
-  /** `keepalive` lets the request outlive the page, for the last changes when it is closed */
-  save: (document: PreferenceDocument, options?: { keepalive?: boolean }) => Promise<void>;
+  /** the document with its version (`ETag`); used instead of `load` where given */
+  loadVersioned?: () => Promise<{ document: PreferenceDocument; version: string | null }>;
+  /**
+   * `keepalive` lets the request outlive the page, for the last changes when it is closed;
+   * `version` stores only over that version. Answers the version stored, if known.
+   */
+  save: (
+    document: PreferenceDocument,
+    options?: { keepalive?: boolean; version?: string | null },
+  ) => Promise<string | null | void>;
 }
+
+/** Attempts to merge with a newer server copy before an upload is given up until later. */
+const MAX_MERGES = 3;
 
 let remote: PreferenceRemote | null = null;
 let remoteUser: string | null = null;
@@ -68,7 +83,15 @@ let again = false;
 let previousUpload: Promise<void> | null = null;
 /** keys of earlier versions (old name, new name) kept until an upload with their values was stored */
 let legacyAwaitingUpload: [string, string][] = [];
+/** the server copy the local one was last in line with, and its version */
+let serverBase: PreferenceDocument | null = null;
+let serverVersion: string | null = null;
+/** while the server copy of this user loads: keys changed meanwhile are kept over it */
+let loadingUser: string | null = null;
+const changedWhileLoading = new Set<string>();
 let rejectionReported = false;
+/** the server refused before anyone listened: told to the first listener */
+let rejectionPending = false;
 let exitListening = false;
 const replacedListeners = new Set<() => void>();
 const rejectedListeners = new Set<() => void>();
@@ -91,7 +114,28 @@ export function writePreference(key: string, value: unknown): void {
   if (remote && isSynced(key, remoteUser)) {
     dirty = true;
     scheduleUpload();
+  } else if (!remote && loadingUser !== null && isSynced(key, loadingUser)) {
+    changedWhileLoading.add(key);
   }
+}
+
+/** The values of `local` whose keys changed since `base`, put on top of `server` (removed keys removed). */
+export function mergeByKey(
+  base: PreferenceDocument,
+  local: PreferenceDocument,
+  server: PreferenceDocument,
+): PreferenceDocument {
+  const changed = new Set(
+    [...Object.keys(base), ...Object.keys(local)].filter(
+      (key) => JSON.stringify(local[key]) !== JSON.stringify(base[key]),
+    ),
+  );
+  // the server copy without the keys changed here, then the values they have here
+  const merged: PreferenceDocument = Object.fromEntries(Object.entries(server).filter(([key]) => !changed.has(key)));
+  for (const key of changed) {
+    if (key in local) merged[key] = local[key];
+  }
+  return merged;
 }
 
 /**
@@ -148,7 +192,50 @@ function scheduleUpload(): void {
 function reportRejected(): void {
   if (rejectionReported) return;
   rejectionReported = true;
+  if (rejectedListeners.size === 0) {
+    // e.g. the first upload of a login, before the page that shows the message is there
+    rejectionPending = true;
+    return;
+  }
   rejectedListeners.forEach((listener) => listener());
+}
+
+/**
+ * Stores the document over the version this browser knows. A newer version
+ * stored elsewhere is loaded and merged with the keys changed here (see
+ * {@link mergeByKey}), at most {@link MAX_MERGES} times. Answers the document
+ * stored, or `null` if the connection ended meanwhile or the merge is too large.
+ */
+async function saveOverKnownVersion(
+  target: PreferenceRemote,
+  first: PreferenceDocument,
+  generation: number,
+): Promise<PreferenceDocument | null> {
+  let document = first;
+  for (let merges = 0; ; merges++) {
+    try {
+      const stored = await (serverVersion ? target.save(document, { version: serverVersion }) : target.save(document));
+      if (generation !== connection) return null;
+      serverBase = document;
+      serverVersion = typeof stored === 'string' ? stored : null;
+      return document;
+    } catch (error) {
+      const outdated = isApiError(error) && error.status === 412;
+      if (!outdated || !target.loadVersioned || merges >= MAX_MERGES || generation !== connection) throw error;
+      const latest = await target.loadVersioned();
+      if (generation !== connection) return null;
+      const merged = mergeByKey(serverBase ?? {}, localDocument(), latest.document);
+      serverBase = latest.document;
+      serverVersion = latest.version;
+      // what the other browser changed shows here as well
+      if (remoteUser !== null) replaceLocal(remoteUser, merged);
+      if (!fits(merged)) {
+        reportRejected();
+        return null;
+      }
+      document = merged;
+    }
+  }
 }
 
 /** Another tab logged in as someone else: the session (and the shared local storage) belong to that user. */
@@ -175,14 +262,16 @@ async function uploadOnce(): Promise<boolean> {
     return false;
   }
   try {
-    await target.save(document);
-    if (generation === connection) dropUploadedLegacyKeys(document);
+    const stored = await saveOverKnownVersion(target, document, generation);
+    if (stored === null) return false;
+    dropUploadedLegacyKeys(stored);
     return true;
   } catch (error) {
     if (generation !== connection) {
       return false;
     }
-    if (isApiError(error) && error.status >= 400 && error.status < 500) {
+    // 412 after the merges (another browser keeps saving): tried again later, like a failure
+    if (isApiError(error) && error.status >= 400 && error.status < 500 && error.status !== 412) {
       // refused as it is (too large, malformed, no longer logged in): sending it again changes nothing
       if (error.status === 400 || error.status === 413) reportRejected();
       return false;
@@ -247,7 +336,38 @@ function flushOnExit(): void {
     return;
   }
   dirty = false;
-  remote.save(document, { keepalive: true }).catch(() => undefined);
+  // over the version known here: overwriting a newer one from another browser would lose its
+  // changes. Not while an upload of this browser is under way: it stores a newer version first,
+  // and this document holds everything it carries and more.
+  const version = inFlight ? null : serverVersion;
+  remote.save(document, version ? { keepalive: true, version } : { keepalive: true }).catch(() => undefined);
+}
+
+/**
+ * Stores the document over a version without the state of a connection: on a 412 the newer copy
+ * is loaded and the keys changed since `base` are put on top of it (see {@link mergeByKey}).
+ */
+async function saveMerged(
+  target: PreferenceRemote,
+  first: PreferenceDocument,
+  base: PreferenceDocument,
+  firstVersion: string | null,
+): Promise<void> {
+  let document = first;
+  let version = firstVersion;
+  for (let merges = 0; ; merges++) {
+    try {
+      await (version ? target.save(document, { version }) : target.save(document));
+      return;
+    } catch (error) {
+      if (!(isApiError(error) && error.status === 412) || !target.loadVersioned || merges >= MAX_MERGES) throw error;
+      const latest = await target.loadVersioned();
+      document = mergeByKey(base, document, latest.document);
+      base = latest.document;
+      version = latest.version;
+      if (!fits(document)) return;
+    }
+  }
 }
 
 /** Called when preferences were replaced by those stored on the server. */
@@ -261,6 +381,10 @@ export function onPreferencesReplaced(listener: () => void): () => void {
 /** Called (once per login) when the server refuses the preferences, e.g. because they grew too large. */
 export function onPreferencesRejected(listener: () => void): () => void {
   rejectedListeners.add(listener);
+  if (rejectionPending) {
+    rejectionPending = false;
+    listener();
+  }
   return () => {
     rejectedListeners.delete(listener);
   };
@@ -371,10 +495,16 @@ export async function connectPreferences(
   // its upload is sent first, after any upload under way, so that the copy loaded below has it
   const pendingTarget = remote;
   const pending = pendingTarget && dirty && remoteOwner === ownerId && !ownerChanged() ? localDocument() : null;
+  const pendingVersion = serverVersion;
+  const pendingBase = serverBase;
   disconnectPreferences();
   if (pendingTarget && pending && fits(pending)) {
     const before = previousUpload ?? Promise.resolve();
-    const upload = before.catch(() => undefined).then(() => pendingTarget.save(pending)).then(() => undefined);
+    // the upload under way may have stored a newer version meanwhile: merged with it on a 412
+    const upload = before
+      .catch(() => undefined)
+      .then(() => saveMerged(pendingTarget, pending, pendingBase ?? {}, pendingVersion))
+      .then(() => undefined);
     previousUpload = upload;
     const settle = () => {
       if (previousUpload === upload) previousUpload = null;
@@ -391,6 +521,8 @@ export async function connectPreferences(
   // at once: a tab still connected as another user stops sending before this session is used
   writeOwner(ownerId);
   adoptRenamedKeys(userId, sameOwner);
+  loadingUser = userId;
+  changedWhileLoading.clear();
   const before = previousUpload;
   if (before) {
     // e.g. the session was read again: an older upload must neither arrive after a newer one
@@ -399,10 +531,14 @@ export async function connectPreferences(
     if (generation !== connection) return;
   }
   let stored: PreferenceDocument | null = null;
+  let version: string | null = null;
   try {
-    const loaded = await target.load();
-    if (loaded && typeof loaded === 'object' && !Array.isArray(loaded)) {
-      stored = loaded;
+    const loaded = target.loadVersioned
+      ? await target.loadVersioned()
+      : { document: await target.load(), version: null };
+    if (loaded.document && typeof loaded.document === 'object' && !Array.isArray(loaded.document)) {
+      stored = loaded.document;
+      version = loaded.version;
     }
   } catch {
     // the server cannot be reached: the local copy is used
@@ -411,17 +547,27 @@ export async function connectPreferences(
     // logged out or switched user meanwhile
     return;
   }
+  // changed by the user while the server copy loaded: those values win over it
+  const edited: PreferenceDocument = {};
+  for (const key of changedWhileLoading) {
+    const value = readPreference<unknown>(key, undefined);
+    if (value !== undefined) edited[key] = value;
+  }
+  loadingUser = null;
+  changedWhileLoading.clear();
   writeOwner(ownerId);
   rejectionReported = false;
   if (!stored) {
     // without the server copy, a new user of a shared browser starts from the
     // defaults rather than with the previous user's choices
-    if (!sameOwner) replaceLocal(userId, {});
+    if (!sameOwner) replaceLocal(userId, edited);
     return;
   }
   remote = target;
   remoteUser = userId;
   remoteOwner = ownerId;
+  serverBase = stored;
+  serverVersion = version;
   // the server copy is known now: the values of the old keys go into it below
   const adopted = takeRenamedKeys(userId, stored);
   if (Object.keys(stored).length === 0 && sameOwner) {
@@ -436,8 +582,8 @@ export async function connectPreferences(
   // is an empty one, so the previous user's choices are dropped. Values taken
   // over from their old names were never on the server: they are added to it.
   const kept = Object.fromEntries(Object.entries(adopted).filter(([key]) => !(key in stored)));
-  replaceLocal(userId, { ...kept, ...stored });
-  if (Object.keys(kept).length > 0) {
+  replaceLocal(userId, { ...kept, ...stored, ...edited });
+  if (Object.keys(kept).length > 0 || Object.keys(edited).length > 0) {
     dirty = true;
     scheduleUpload();
   }
@@ -493,6 +639,11 @@ export function disconnectPreferences(): void {
   dirty = false;
   again = false;
   legacyAwaitingUpload = [];
+  serverBase = null;
+  serverVersion = null;
+  loadingUser = null;
+  changedWhileLoading.clear();
+  rejectionPending = false;
   if (inFlight) {
     // still under way: the next connection waits for it a moment (see connectPreferences)
     const before = inFlight;

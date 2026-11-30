@@ -5,7 +5,7 @@
 import { getCaseBusinessKeys } from './cases';
 import { tenantFilter, tenantFilterBody } from '../lib/userPrefs';
 import { env } from '../env';
-import { apiUrl, isApiError, request, seg, type QueryValue } from './http';
+import { apiUrl, isApiError, request, requestWithHeaders, seg, type QueryValue } from './http';
 import type {
   AuthInfo,
   EngineInfo,
@@ -65,14 +65,24 @@ export function getPreferences(): Promise<Record<string, unknown>> {
 
 export function savePreferences(
   preferences: Record<string, unknown>,
-  options?: { keepalive?: boolean },
-): Promise<void> {
-  return request<void>(`${authApi()}/preferences`, {
+  options?: { keepalive?: boolean; version?: string | null },
+): Promise<string | null> {
+  return requestWithHeaders<void>(`${authApi()}/preferences`, {
     method: 'PUT',
     json: preferences,
     silentUnauthorized: true,
     keepalive: options?.keepalive,
+    // stored only over the version read last; a newer one (another device) answers 412
+    headers: options?.version ? { 'If-Match': options.version } : undefined,
+  }).then(({ headers }) => headers.get('ETag'));
+}
+
+/** The preferences with their version (`ETag`), for saving over exactly that version. */
+export async function getVersionedPreferences(): Promise<{ document: Record<string, unknown>; version: string | null }> {
+  const { body, headers } = await requestWithHeaders<Record<string, unknown>>(`${authApi()}/preferences`, {
+    silentUnauthorized: true,
   });
+  return { document: body ?? {}, version: headers.get('ETag') };
 }
 
 export function getEngines(): Promise<EngineInfo[]> {

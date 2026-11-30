@@ -161,7 +161,36 @@ public class UserPreferencesResourceTest {
   }
 
   protected Response put(String body) throws IOException {
-    return resource.put(ENGINE, new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+    return put(body, null);
+  }
+
+  protected Response put(String body, String ifMatch) throws IOException {
+    return resource.put(ENGINE, ifMatch, new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+  }
+
+  @Test
+  public void shouldStoreOnlyOverTheVersionTheClientRead() throws IOException {
+    loginAs("alice", ENGINE);
+    String empty = resource.get(ENGINE).getHeaderString("ETag");
+    assertThat(empty).startsWith("\"").endsWith("\"");
+
+    // the first browser saves over the version it read
+    Response first = put("{\"theme\":\"dark\"}", empty);
+    assertThat(first.getStatus()).isEqualTo(204);
+    String afterFirst = first.getHeaderString("ETag");
+    assertThat(afterFirst).isNotEqualTo(empty).isEqualTo(resource.get(ENGINE).getHeaderString("ETag"));
+
+    // the second one still has the old version: refused, with the current one
+    Response second = put("{\"locale\":\"vi\"}", empty);
+    assertThat(second.getStatus()).isEqualTo(412);
+    assertThat(second.getHeaderString("ETag")).isEqualTo(afterFirst);
+    assertThat(resource.get(ENGINE).getEntity()).isEqualTo("{\"theme\":\"dark\"}");
+
+    // after reading again it may save; weak tags and "*" are accepted, no header saves anyway
+    assertThat(put("{\"theme\":\"dark\",\"locale\":\"vi\"}", "W/" + afterFirst).getStatus()).isEqualTo(204);
+    assertThat(put("{\"a\":1}", "*").getStatus()).isEqualTo(204);
+    assertThat(put("{\"a\":2}").getStatus()).isEqualTo(204);
+    assertThat(resource.get(ENGINE).getEntity()).isEqualTo("{\"a\":2}");
   }
 
   protected void loginAs(String user, String engine) {

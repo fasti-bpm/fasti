@@ -115,6 +115,47 @@ public class UserPreferencesStore {
     withWriteLock(userId, (commandContext, rows) -> write(commandContext, userId, rows, document));
   }
 
+  /**
+   * Fasti: replaces the stored document of the user if it is still the one the caller read,
+   * that is if its {@link #etag} equals {@code expectedEtag}; {@code null} replaces it in any
+   * case. The comparison runs under the write lock of the user, so two writers that read the
+   * same version cannot both succeed.
+   *
+   * @return {@code null} if the document was saved, otherwise the entity tag of the stored one
+   */
+  public String save(String userId, String document, String expectedEtag) {
+    String[] conflict = { null };
+    withWriteLock(userId, (commandContext, rows) -> {
+      if (expectedEtag != null) {
+        String current = etag(resolve(rows));
+        if (!current.equals(expectedEtag)) {
+          conflict[0] = current;
+          return;
+        }
+      }
+      write(commandContext, userId, rows, document);
+    });
+    return conflict[0];
+  }
+
+  /**
+   * Fasti: the strong entity tag of a stored document (a hash of its normalized text); the
+   * empty document stands for none.
+   */
+  public static String etag(String document) {
+    String text = document == null ? "{}" : document;
+    try {
+      byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+      StringBuilder tag = new StringBuilder("\"");
+      for (int i = 0; i < 16; i++) {
+        tag.append(Character.forDigit((hash[i] >> 4) & 0xf, 16)).append(Character.forDigit(hash[i] & 0xf, 16));
+      }
+      return tag.append('"').toString();
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   /** Removes rows that occur twice, keeping the document if one can be read. */
   protected void repair(String userId) {
     withWriteLock(userId, (commandContext, rows) -> {

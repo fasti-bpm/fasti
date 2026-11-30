@@ -316,6 +316,14 @@ export function dispositionFilename(header: string | null): string | null {
  * response as `undefined`.
  */
 export async function request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
+  return (await requestWithHeaders<T>(path, options)).body;
+}
+
+/** Like {@link request}, with the headers of the response (e.g. its `ETag`). */
+export async function requestWithHeaders<T = unknown>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<{ body: T; headers: Headers }> {
   let response = await send(path, options);
   let text = await response.text();
 
@@ -335,10 +343,10 @@ export async function request<T = unknown>(path: string, options: RequestOptions
   }
 
   if (!text) {
-    return undefined as T;
+    return { body: undefined as T, headers: response.headers };
   }
   if ((response.headers.get('Content-Type') ?? '').includes('json')) {
-    return JSON.parse(text) as T;
+    return { body: JSON.parse(text) as T, headers: response.headers };
   }
-  return text as T;
+  return { body: text as T, headers: response.headers };
 }

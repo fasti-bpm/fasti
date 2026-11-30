@@ -414,3 +414,124 @@ describe('keys that left the namespace of the per-user Tasklist entries', () => 
     expect(localDocument('alice')).toEqual({ 'tasks.notify': true });
   });
 });
+
+describe('preferences changed in two browsers', () => {
+  /** A server that keeps versions like `UserPreferencesResource`: a save over an older one answers 412. */
+  function versionedServer(initial: Record<string, unknown>) {
+    const server = { document: initial, version: 1 };
+    const tag = () => `"v${server.version}"`;
+    const remote = {
+      load: vi.fn(async () => server.document),
+      loadVersioned: vi.fn(async () => ({ document: server.document, version: tag() })),
+      save: vi.fn(async (document: Record<string, unknown>, options?: { version?: string | null }) => {
+        if (options?.version && options.version !== tag()) {
+          throw new ApiError('client', 412);
+        }
+        server.document = document;
+        server.version++;
+        return tag();
+      }),
+    };
+    /** another browser stores its own change */
+    const elsewhere = (change: Record<string, unknown>) => {
+      server.document = { ...server.document, ...change };
+      server.version++;
+    };
+    return { server, remote, elsewhere };
+  }
+
+  it('keeps the changes of the other browser and puts the own ones on top', async () => {
+    const { server, remote, elsewhere } = versionedServer({ theme: 'light', locale: 'en' });
+    await connectPreferences('alice', remote);
+    elsewhere({ locale: 'vi', density: 'compact' });
+
+    writePreference('theme', 'dark');
+    await flushPreferences();
+
+    expect(server.document).toEqual({ theme: 'dark', locale: 'vi', density: 'compact' });
+    // the change of the other browser shows here as well
+    expect(readPreference('density', '')).toBe('compact');
+    expect(readPreference('locale', '')).toBe('vi');
+  });
+
+  it('sends the version it read', async () => {
+    const { remote } = versionedServer({ theme: 'light' });
+    await connectPreferences('alice', remote);
+
+    writePreference('theme', 'dark');
+    await flushPreferences();
+    writePreference('locale', 'vi');
+    await flushPreferences();
+
+    expect(remote.save.mock.calls[0]?.[1]).toEqual({ version: '"v1"' });
+    expect(remote.save.mock.calls[1]?.[1]).toEqual({ version: '"v2"' });
+  });
+
+  it('keeps a change made while the server copy was loading', async () => {
+    let answer: (value: { document: Record<string, unknown>; version: string | null }) => void = () => undefined;
+    const save = vi.fn(async () => '"v2"');
+    const slow: PreferenceRemote = {
+      load: vi.fn(),
+      loadVersioned: () => new Promise((resolve) => (answer = resolve)),
+      save,
+    };
+    const connected = connectPreferences('alice', slow);
+    writePreference('theme', 'dark');
+
+    answer({ document: { theme: 'light', locale: 'vi' }, version: '"v1"' });
+    await connected;
+    await flushPreferences();
+
+    expect(readPreference('theme', '')).toBe('dark');
+    expect(readPreference('locale', '')).toBe('vi');
+    expect(save).toHaveBeenCalledWith({ theme: 'dark', locale: 'vi' }, { version: '"v1"' });
+  });
+
+  it('keeps a change made during an upload when the session is read again', async () => {
+    const { server, remote } = versionedServer({ theme: 'light' });
+    await connectPreferences('alice', remote);
+    // the first upload is held until released
+    let release: () => void = () => undefined;
+    const save = remote.save.getMockImplementation();
+    remote.save.mockImplementationOnce(async (document, options) => {
+      await new Promise<void>((resolve) => (release = resolve));
+      return save ? save(document, options) : "";
+    });
+    writePreference('theme', 'dark');
+    const first = flushPreferences();
+    writePreference('locale', 'vi');
+
+    const again = connectPreferences('alice', remote);
+    release();
+    await first;
+    await again;
+    await flushPreferences();
+
+    expect(server.document).toEqual({ theme: 'dark', locale: 'vi' });
+    expect(readPreference('locale', '')).toBe('vi');
+  });
+
+  it('sends the last changes on leaving without the version an upload under way replaces', async () => {
+    const { remote } = versionedServer({ theme: 'light' });
+    await connectPreferences('alice', remote);
+    remote.save.mockImplementationOnce(() => new Promise(() => undefined));
+    writePreference('theme', 'dark');
+    void flushPreferences();
+    writePreference('locale', 'vi');
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(remote.save).toHaveBeenLastCalledWith({ theme: 'dark', locale: 'vi' }, { keepalive: true });
+  });
+
+  it('tells a listener that registers later that the first upload was refused', async () => {
+    writePreference('big', 'x'.repeat(40_000));
+    await connectPreferences('alice', remoteWith({}));
+    const listener = vi.fn();
+
+    const off = onPreferencesRejected(listener);
+    off();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});

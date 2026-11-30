@@ -13,10 +13,12 @@ import java.util.regex.Pattern;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
@@ -67,12 +69,16 @@ public class UserPreferencesResource {
     String document = new UserPreferencesStore(engine).load(userId);
     return Response.ok(document == null ? "{}" : document, MediaType.APPLICATION_JSON_TYPE)
         .header("Cache-Control", "no-store")
+        // Fasti: the version the client sends back in If-Match, so that two devices do not
+        // overwrite each other's changes
+        .header(HttpHeaders.ETAG, UserPreferencesStore.etag(document))
         .build();
   }
 
   @PUT
   @Consumes(MediaType.APPLICATION_JSON)
-  public Response put(@PathParam("processEngineName") String engineName, InputStream body) throws IOException {
+  public Response put(@PathParam("processEngineName") String engineName,
+      @HeaderParam(HttpHeaders.IF_MATCH) String ifMatch, InputStream body) throws IOException {
     String userId = currentUser(engineName);
     ProcessEngine engine = userId == null ? null : ProcessEngineUtil.lookupProcessEngine(engineName);
     if (engine == null) {
@@ -88,8 +94,30 @@ public class UserPreferencesResource {
     } catch (IllegalArgumentException e) {
       return error(Status.BAD_REQUEST, e.getMessage());
     }
-    new UserPreferencesStore(engine).save(userId, document);
-    return Response.noContent().build();
+    // Fasti: with If-Match, saved only over the version the client read; "*" or none: always
+    String expected = expectedEtag(ifMatch);
+    String current = new UserPreferencesStore(engine).save(userId, document, expected);
+    if (current != null) {
+      return Response.status(Status.PRECONDITION_FAILED)
+          .header(HttpHeaders.ETAG, current)
+          .type(MediaType.APPLICATION_JSON_TYPE)
+          .entity(MAPPER.createObjectNode().put("type", "PreconditionFailed")
+              .put("message", "The preferences were changed elsewhere; read them again").toString())
+          .build();
+    }
+    return Response.noContent().header(HttpHeaders.ETAG, UserPreferencesStore.etag(document)).build();
+  }
+
+  /** The entity tag of an If-Match header, or {@code null} for none or "*"; weak tags compare as strong ones. */
+  static String expectedEtag(String ifMatch) {
+    if (ifMatch == null || ifMatch.isBlank() || ifMatch.trim().equals("*")) {
+      return null;
+    }
+    String tag = ifMatch.trim();
+    if (tag.startsWith("W/")) {
+      tag = tag.substring(2);
+    }
+    return tag;
   }
 
   /** Checks a document and returns it normalized; throws if it is not acceptable. */

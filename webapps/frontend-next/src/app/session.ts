@@ -58,6 +58,7 @@ const PREFERENCES_WAIT = 3000;
 function loadPreferences(userId: string): Promise<void> {
   const connected = connectPreferences(userId, {
     load: api.getPreferences,
+    loadVersioned: api.getVersionedPreferences,
     save: api.savePreferences,
   }, env.engine);
   return Promise.race([connected, new Promise<void>((resolve) => window.setTimeout(resolve, PREFERENCES_WAIT))]);

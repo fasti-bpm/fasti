@@ -354,12 +354,47 @@ public class QueryExpressionAllowListTest {
   @Test
   public void shouldRejectDeeplyNestedExpression() {
     StringBuilder expression = new StringBuilder("${");
-    for (int i = 0; i < 100000; i++) {
+    for (int i = 0; i < 9000; i++) {
       expression.append("(");
     }
 
     assertThatThrownBy(() -> allowList.validate(expression.toString()))
       .isInstanceOf(BadUserRequestException.class);
+  }
+
+  @Test
+  public void shouldRejectTooLongExpressionAsARequestError() {
+    // allowed parts only, but long enough to exhaust the stack while evaluating
+    StringBuilder expression = new StringBuilder("${dateTime()");
+    for (int i = 0; i < 20000; i++) {
+      expression.append(".plusDays(1)");
+    }
+    expression.append("}");
+
+    assertThatThrownBy(() -> allowList.validate(expression.toString()))
+      .isInstanceOf(BadUserRequestException.class)
+      .hasMessageContaining("longer than " + QueryExpressionAllowList.MAX_EXPRESSION_LENGTH)
+      // the message quotes the beginning only
+      .satisfies(e -> assertThat(e.getMessage().length()).isLessThan(600));
+    assertThatThrownBy(() -> allowList.evaluate(expression.toString(), expressionManager))
+      .isInstanceOf(BadUserRequestException.class);
+  }
+
+  @Test
+  public void shouldRejectAChainThatIsTooDeepToEvaluate() {
+    // just below the length limit: whatever the stack size, a request error, never a server error
+    StringBuilder expression = new StringBuilder("${dateTime()");
+    while (expression.length() < QueryExpressionAllowList.MAX_EXPRESSION_LENGTH - 20) {
+      expression.append(".plusDays(1)");
+    }
+    expression.append("}");
+
+    try {
+      Object value = allowList.evaluate(expression.toString(), expressionManager);
+      assertThat(value).isNotNull();
+    } catch (BadUserRequestException e) {
+      assertThat(e.getMessage()).contains("nested too deeply");
+    }
   }
 
   // evaluation ///////////////////////////////////////////////////////////////

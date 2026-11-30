@@ -97,6 +97,14 @@ public class QueryExpressionAllowList implements QueryExpressionValidator {
 
   public static final String DATE_TIME_FUNCTION = DateTimeFunctions.DATE_TIME;
   public static final String TO_DATE_METHOD = "toDate";
+  /**
+   * Fasti: the longest expression accepted. Parsing and evaluating recurse along the syntax tree,
+   * and a long chain of allowed parts (for example {@code .plusDays(1)} repeated) could exhaust the
+   * stack; real query expressions are far shorter.
+   */
+  public static final int MAX_EXPRESSION_LENGTH = 10_000;
+  /** Fasti: how much of a rejected expression its error message quotes. */
+  protected static final int QUOTED_LENGTH = 200;
 
   /** the functions every query expression may call; none of them takes arguments */
   public static final Set<String> DEFAULT_FUNCTIONS = unmodifiableSet(
@@ -196,6 +204,9 @@ public class QueryExpressionAllowList implements QueryExpressionValidator {
   protected Tree parse(String expression) {
     if (expression == null) {
       throw new BadUserRequestException("A query expression must not be null.");
+    }
+    if (expression.length() > MAX_EXPRESSION_LENGTH) {
+      throw rejected(expression, "it is longer than " + MAX_EXPRESSION_LENGTH + " characters");
     }
 
     Tree tree;
@@ -314,7 +325,8 @@ public class QueryExpressionAllowList implements QueryExpressionValidator {
   }
 
   protected BadUserRequestException rejected(String expression, String reason) {
-    return new BadUserRequestException("The query expression '" + expression + "' is not allowed: " + reason
+    String quoted = expression.length() > QUOTED_LENGTH ? expression.substring(0, QUOTED_LENGTH) + "..." : expression;
+    return new BadUserRequestException("The query expression '" + quoted + "' is not allowed: " + reason
         + ". Query expressions are restricted to an allow-list, which can be extended"
         + " in the process engine configuration.");
   }
@@ -347,6 +359,9 @@ public class QueryExpressionAllowList implements QueryExpressionValidator {
     try {
       Bindings bindings = tree.bind(functionMapper, null);
       return tree.getRoot().getValue(bindings, elContext, Object.class);
+    } catch (StackOverflowError e) {
+      // Fasti: a request error like the other rejections, not a server error
+      throw rejected(expression, "it is nested too deeply");
     } catch (ELException e) {
       throw new ProcessEngineException("Error while evaluating query expression '" + expression + "'. Cause: " + e.getMessage(), e);
     }

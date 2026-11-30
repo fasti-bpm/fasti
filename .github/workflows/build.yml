@@ -203,10 +203,60 @@ jobs:
         run: npm run e2e
       - name: Container log
         if: failure()
-        run: docker logs fasti
+        run: docker logs fasti || true
+      # Single sign-on (e2e/sso): the same image, configured for OpenID Connect against Keycloak
+      # with the realm of e2e/sso/keycloak-realm.json. Both run on the network of the host, so
+      # that the browser and the server reach the issuer under the same address.
+      - name: Start Keycloak and the image with single sign-on
+        env:
+          SPRING_APPLICATION_JSON: >-
+            {"spring":{"security":{"oauth2":{"client":{
+            "registration":{"keycloak":{"client-id":"fasti-web","client-secret":"fasti-web-e2e-secret",
+            "client-name":"Keycloak","scope":"openid,profile,email"}},
+            "provider":{"keycloak":{"issuer-uri":"http://localhost:8180/realms/fasti",
+            "user-name-attribute":"preferred_username"}}}}}},
+            "camunda":{"bpm":{"oauth2":{"identity-provider":{"group-name-attribute":"groups"},
+            "sso-logout":{"enabled":true,"post-logout-redirect-uri":"{baseUrl}/fasti/app/next/default/"}}}},
+            "fasti":{"security":{"oidc":{"groups":{"admin":["fasti-admins"]},"tenants":{"claim":"tenants"},
+            "rest":{"bearer-enabled":true,"issuer-uri":"http://localhost:8180/realms/fasti",
+            "audiences":["fasti-api"],"user-id-claim":"preferred_username"}}}}}
+        run: |
+          docker rm -f fasti
+          docker run -d --name keycloak --network host             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin             -e KC_HTTP_PORT=8180 -e KC_HOSTNAME=http://localhost:8180             -v "$PWD/webapps/frontend-next/e2e/sso/keycloak-realm.json:/opt/keycloak/data/import/fasti.json:ro"             quay.io/keycloak/keycloak:26.4.2 start-dev --import-realm
+          for _ in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://localhost:8180/realms/fasti/.well-known/openid-configuration; then break; fi
+            sleep 2
+          done
+          curl -fsS -o /dev/null http://localhost:8180/realms/fasti/.well-known/openid-configuration
+          docker run -d --name fasti-sso --network host -e SPRING_APPLICATION_JSON fasti-bpm:ci --webapps --rest
+          for _ in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/actuator/health/readiness; then exit 0; fi
+            sleep 2
+          done
+          docker logs fasti-sso
+          exit 1
+      - name: Run the single sign-on tests
+        working-directory: webapps/frontend-next
+        env:
+          E2E_OIDC_BASE_URL: http://localhost:8080/fasti/
+          E2E_OIDC_USER: alice
+          E2E_OIDC_PASSWORD: alice-e2e-pass
+          E2E_OIDC_GROUPS: camunda-admin,accounting
+          E2E_OIDC_TENANTS: tenant-a
+          E2E_OIDC_TOKEN_URL: http://localhost:8180/realms/fasti/protocol/openid-connect/token
+          E2E_OIDC_CLIENT_ID: fasti-cli
+          E2E_OIDC_OTHER_CLIENT_ID: other-cli
+        run: npm run e2e:sso
+      - name: Single sign-on logs
+        if: failure()
+        run: |
+          docker logs fasti-sso || true
+          docker logs keycloak 2>&1 | tail -200 || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-results
-          path: webapps/frontend-next/target/e2e
+          path: |
+            webapps/frontend-next/target/e2e
+            webapps/frontend-next/target/e2e-sso
           retention-days: 7

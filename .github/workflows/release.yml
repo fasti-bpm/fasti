@@ -180,6 +180,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # the release notes of the version, if written (.github/release-notes/<version>.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/release-notes
+          path: source
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sbom
@@ -188,6 +194,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md"
+          # The draft carries the final title and notes: publish it from its own page ("Edit" on
+          # the draft card of the Releases page) or with gh release edit TAG --draft=false.
+          # Opening releases/edit/TAG while the release is a draft starts a second release.
+          version="${GITHUB_REF_NAME#v}"
+          title="Fasti BPM ${version}"
+          notes="source/.github/release-notes/${version}.md"
+          if [ -f "$notes" ]; then
+            set -- --notes-file "$notes"
+          else
+            echo "::warning::${notes#source/} is missing; the draft says 'See CHANGELOG.md'."
+            set -- --notes "See CHANGELOG.md"
+          fi
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$title" "$@"
+          elif [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = "true" ]; then
+            # a draft of an earlier run takes the current notes; a published release is left alone
+            gh release edit "$GITHUB_REF_NAME" --title "$title" "$@"
+          fi
           gh release upload "$GITHUB_REF_NAME" fasti-bpm.spdx.json --clobber

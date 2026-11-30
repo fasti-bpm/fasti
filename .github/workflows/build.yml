@@ -111,7 +111,7 @@ jobs:
       - name: Build the modules the integration tests need
         run: >-
           ./mvnw -B -ntp install -DskipTests -P '!frontend-next-tests'
-          -pl spring-boot-starter/starter,spring-boot-starter/starter-rest,spring-boot-starter/starter-security,spring-boot-starter/starter-mcp,spring-boot-starter/starter-test,spring-boot-starter/starter-client/spring,spring-boot-starter/starter-client/spring-boot,spring-boot-starter/starter-webapp-core,spring-boot-starter/starter-webapp,examples/invoice-jakarta
+          -pl spring-boot-starter/starter,spring-boot-starter/starter-rest,spring-boot-starter/starter-security,spring-boot-starter/starter-mcp,spring-boot-starter/starter-test,spring-boot-starter/starter-client/spring,spring-boot-starter/starter-client/spring-boot,spring-boot-starter/starter-webapp-core,spring-boot-starter/starter-webapp,examples/invoice-jakarta,qa/integration-tests-webapps/integration-tests
           -am
       - name: Run the integration tests
         run: ./mvnw -B -ntp -fae verify -P integration-test-spring-boot-starter -f spring-boot-starter/pom.xml
@@ -231,7 +231,9 @@ jobs:
             sleep 2
           done
           curl -fsS -o /dev/null http://localhost:8180/realms/fasti/.well-known/openid-configuration
-          docker run -d --name fasti-sso --network host -e SPRING_APPLICATION_JSON fasti-bpm:ci --webapps --rest --oauth2
+          # an administrator: with it Run grants the group camunda-admin the applications, which the
+          # administrators of the claims (groups.admin) then get
+          docker run -d --name fasti-sso --network host -e SPRING_APPLICATION_JSON -e FASTI_ADMIN_USER=demo -e FASTI_ADMIN_PASSWORD=demo fasti-bpm:ci --webapps --rest --oauth2
           for _ in $(seq 1 90); do
             if curl -fsS http://localhost:8080/actuator/health/readiness; then exit 0; fi
             sleep 2

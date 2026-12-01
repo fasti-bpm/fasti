@@ -25,7 +25,7 @@ the advisories of other Camunda 7 forks.
 | CVE-2026-77224 | External task client: XML variables parsed without protection against external entities (file read, SSRF on the worker) | **Fixed in 1.3.1.** The client refuses document type declarations and external entities. |
 | CVE-2026-40973, -22016, -34282, -41841, -41842, -41843, -76183 (notices 160, 162, 163, 171) | No details published | Unknown mechanism; we follow the notices and will update this page. |
 | CVE-2026-64607 | httpclient5 (connection leak) | Not affected: Fasti ships httpclient5 5.6.5. |
-| GHSA-72hv-8253-57qq | jackson-core (number length) | Not affected: Fasti ships Jackson 2.21.8. |
+| GHSA-72hv-8253-57qq | jackson-core (number length) | Not affected: Fasti ships Jackson 2.21.9. |
 | Tomcat, Spring | Third-party CVEs of the bundled server and framework | Covered by dependency updates; a Trivy 0.68.1 scan on 2026-11-25 of the 1.3.1 image and Tomcat bundle found no known critical or high issue, and one medium issue (OpenTelemetry, fixed in 1.3.1). |
 
 ## Earlier notices that still matter for a 7.24 code base

@@ -28,16 +28,24 @@ các mục dưới đây là khác biệt so với bản đó.
   a candidate user, gives that user access to it; a user could so far choose any user they may
   see as substitute and route their tasks, with the data in them, to that person. A task now
   stays with the absent user, with a comment saying why, when the substitute is not a member of
-  its tenant or, with authorization checks on, may not read it (`READ` on the task or
-  `READ_TASK` on its process definition). The handover counts such tasks in the new field
-  `notForSubstitute`. Absences are stored under the ids the identity store keeps, so an
-  absence set for `ALICE` applies to tasks of `alice`.
+  its tenant or, with authorization checks on, may not read it (`READ` on the task, also the one
+  a candidate user or group of a new task gets, or `READ_TASK` on its process definition). The
+  handover counts such tasks in the new field `notForSubstitute`. Absences are stored under the
+  ids the identity store keeps, so an absence set for `ALICE` applies to tasks of `alice`. With
+  an identity store that ignores case, an absence set before 1.3.3 under another spelling of the
+  user id is no longer found: set it again.
 - **REST Basic cache and identity changes in the web applications.** The cache of successful
   Basic logins (`fasti.rest.auth-cache-ttl`, 30 s) is now dropped whenever users, passwords,
   groups, tenants or memberships change through the engine of the node, whichever way: the
   admin web application as well as the REST API and Java. A changed password or a removed
   membership no longer keeps working for up to 30 s. The cache of stored user ids for tokens
-  follows the same changes.
+  follows the same changes. A Basic login whose user cannot be read after the password check (an
+  LDAP server that stops answering) now fails instead of going on, and being cached, under the
+  name as typed.
+- **MCP bearer tokens and the OAuth2 identity provider.** Where the engine reads users from the
+  token (the OAuth2 identity provider of the starter), MCP takes the claim as the user id, as REST
+  and the web applications do; it looked the claim up in the database instead, so one person
+  could act under two ids.
 - **Absence and four-eyes.** A task whose four-eyes rule excludes the substitute (who completed
   a step it checks) is no longer assigned to them during an absence: it stays with the absent
   user, with a comment, instead of landing with someone who may not complete it.
@@ -75,9 +83,11 @@ các mục dưới đây là khác biệt so với bản đó.
 - **Preferences changed in two browsers.** The web UI stored the whole preference document on
   every change, so two browsers (or devices) of one user overwrote each other's changes. The
   server now gives each version an `ETag` and refuses a save over an older one (`412`); the web
-  UI then loads the newer copy, puts its own changed keys on top and saves again. A change made
-  while the server copy is still loading after login is kept, and the notice that the server
-  refused the preferences (too large) is shown also when that happened at the first upload.
+  UI then loads the newer copy, puts its own changed keys on top and saves again. A weak tag, or
+  one a compressing proxy marked (`-gzip` of Apache httpd `mod_deflate`), counts as the same
+  version. A change made while the server copy is still loading after login is kept, and the
+  notice that the server refused the preferences (too large) is shown also when that happened at
+  the first upload.
 - **Audit trail on PostgreSQL and Oracle: purge reads only what it needs.** The batches of a
   purge are now cut in the database (`LIMIT` / `FETCH FIRST`), so the planner no longer reads a
   whole chain for each batch.
@@ -90,7 +100,9 @@ các mục dưới đây là khác biệt so với bản đó.
   no longer reported as a lock timeout; the metric `fasti.engine.process.instances.ended` is
   counted once the transaction committed, so a rolled back end is not counted; an audit export
   is written to a temporary file first and then sent, so a slow download no longer holds a
-  database connection (files of aborted downloads are removed after an hour).
+  database connection (files of aborted downloads are removed after an hour). The first byte
+  of a large export now comes only once the file is written: a reverse proxy in front may need a
+  read timeout above 60 s for exports of 100,000 records.
 - **Long filter expressions.** A query expression of a filter (or of a query over REST) longer
   than 10,000 characters, or nested too deeply to evaluate, is rejected with `400 Bad Request`
   instead of failing with a server error (`StackOverflowError`). The error message quotes the
@@ -102,8 +114,8 @@ các mục dưới đây là khác biệt so với bản đó.
   variables whose visible value was read.
 - **Long values beyond 2^53 in the web UI.** A `Long` variable larger than 9,007,199,254,740,991
   was shown rounded, since the browser read it as a JavaScript number. Such a value is now
-  shown with all its digits. It still cannot be changed in the web UI (the form says so); use
-  the REST API.
+  shown with all its digits, and an embedded form sends it back as a `Long`. It still cannot be
+  changed in the variable editors (they say so); use the REST API.
 
 ## [1.3.2] - 2026-11-27
 

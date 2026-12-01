@@ -152,7 +152,7 @@ which already keeps it apart.
 
 | Setting | Example | Effect |
 |---|---|---|
-| `camunda.bpm.generic-properties.properties.jdbc-statement-timeout` | 60 | seconds after which the database cancels a statement; keep it above the slowest legitimate statement (reports, history cleanup, large deployments) |
+| `camunda.bpm.generic-properties.properties.jdbc-statement-timeout` | 300 | seconds after which the database cancels a statement; keep it above the slowest legitimate statement (reports, history cleanup, large deployments) |
 | `camunda.bpm.generic-properties.properties.query-max-results-limit` | 10000 | most results one query of a signed-in user (REST API, web UI) may return; a list request without paging then fails with "An unbound number of results is forbidden!", so try the web UI and every REST client first |
 | `camunda.bpm.job-execution.backoff-time-in-millis`, `max-backoff` | 50, 5000 | several nodes: a node whose acquisition lost jobs to another one waits before it acquires again, doubling the wait up to `max-backoff` |
 

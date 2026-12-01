@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -293,7 +294,7 @@ public class HttpBasicAuthenticationCacheTest {
     assertThatThrownBy(() -> provider.extractAuthenticatedUser(request("animal", "secret"), engine))
         .isInstanceOf(ProcessEngineException.class);
     // nothing was cached under the typed spelling
-    when(failing.singleResult()).thenReturn(null);
+    doReturn(null).when(failing).singleResult();
     assertThat(provider.extractAuthenticatedUser(request("animal", "secret"), engine).getAuthenticatedUser())
         .isEqualTo("animal");
     verify(identityService, times(2)).checkPassword("animal", "secret");

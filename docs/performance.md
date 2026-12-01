@@ -208,7 +208,7 @@ the same database.
 | Connection pool | At least job executor threads + concurrent requests + 2, and below what the database can serve for all nodes together (`FASTI-PERF-004` checks the first part). |
 | `ensureJobDueDateNotNull` | Turns the acquisition condition into one range on the due date. With `FASTI_IDX_JOB_DUEDATE` the default acquisition is already cheap (6 buffers when nothing is due), so the setting matters mainly together with `jobExecutorAcquireByDueDate=true`. A node with it never acquires jobs without due date, which Camunda 7.24 nodes and Fasti nodes with the default write: enable it only when every node of the cluster sets it, after the jobs without due date have run (`FASTI-PERF-005`). |
 | `jobExecutorAcquireByDueDate`, `…ByPriority` | Only with `FASTI_IDX_JOB_DUEDATE`; see [Job acquisition](#job-acquisition). |
-| `queryMaxResultsLimit`, `jdbcStatementTimeout` | Set them (for example 2000 and 60 s) so an unbounded or pathological query cannot hold a connection. |
+| `queryMaxResultsLimit`, `jdbcStatementTimeout` | Set them (for example 2000 and 300 s) so an unbounded or pathological query cannot hold a connection. |
 | `enableHistoricInstancePermissions` | Leave off unless needed: it multiplies the rows of `ACT_RU_AUTHORIZATION`. |
 | Isolation level | READ COMMITTED (`READ_COMMITTED_SNAPSHOT ON` on SQL Server, `transaction-isolation=READ-COMMITTED` on MySQL/MariaDB) rather than `skipIsolationLevelCheck`. |
 | Database | PostgreSQL: autovacuum scale factors per table for `ACT_RU_JOB`, `ACT_RU_EXECUTION`, `ACT_RU_VARIABLE` and the history tables (cleanup deletes in bulk); fresh statistics after bulk loads on every database. |

@@ -201,7 +201,7 @@ làm việc trên cùng cơ sở dữ liệu.
 | Connection pool | Ít nhất bằng số luồng job executor + số request đồng thời + 2, và dưới mức cơ sở dữ liệu phục vụ được cho tất cả các node (`FASTI-PERF-004` kiểm tra phần đầu). |
 | `ensureJobDueDateNotNull` | Biến điều kiện lấy job thành một khoảng trên cột hạn. Khi đã có `FASTI_IDX_JOB_DUEDATE`, việc lấy job mặc định vốn đã rẻ (6 buffer khi không có job đến hạn), nên cấu hình này chủ yếu có ý nghĩa khi dùng cùng `jobExecutorAcquireByDueDate=true`. Node có cấu hình này không bao giờ lấy job không có hạn, loại job mà node Camunda 7.24 và node Fasti với mặc định ghi ra: chỉ bật khi mọi node trong cụm đều đặt, sau khi các job không có hạn đã chạy xong (`FASTI-PERF-005`). |
 | `jobExecutorAcquireByDueDate`, `…ByPriority` | Chỉ dùng cùng `FASTI_IDX_JOB_DUEDATE`; xem [Lấy job](#lay-job). |
-| `queryMaxResultsLimit`, `jdbcStatementTimeout` | Nên đặt (ví dụ 2000 và 60 giây) để truy vấn không giới hạn hoặc bất thường không giữ kết nối mãi. |
+| `queryMaxResultsLimit`, `jdbcStatementTimeout` | Nên đặt (ví dụ 2000 và 300 giây) để truy vấn không giới hạn hoặc bất thường không giữ kết nối mãi. |
 | `enableHistoricInstancePermissions` | Để tắt nếu không cần: nó nhân số dòng của `ACT_RU_AUTHORIZATION`. |
 | Mức cô lập | READ COMMITTED (`READ_COMMITTED_SNAPSHOT ON` trên SQL Server, `transaction-isolation=READ-COMMITTED` trên MySQL/MariaDB) thay vì `skipIsolationLevelCheck`. |
 | Cơ sở dữ liệu | PostgreSQL: hệ số autovacuum riêng cho `ACT_RU_JOB`, `ACT_RU_EXECUTION`, `ACT_RU_VARIABLE` và các bảng lịch sử (dọn lịch sử xóa hàng loạt); cập nhật thống kê sau khi nạp dữ liệu lớn trên mọi cơ sở dữ liệu. |

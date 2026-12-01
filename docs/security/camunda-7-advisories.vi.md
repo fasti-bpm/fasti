@@ -25,7 +25,7 @@ thông báo của các fork Camunda 7 khác.
 | CVE-2026-77224 | External task client: biến XML được phân tích mà không chặn external entity (đọc file, SSRF trên máy chạy worker) | **Sửa trong 1.3.1.** Client từ chối khai báo DOCTYPE và external entity. |
 | CVE-2026-40973, -22016, -34282, -41841, -41842, -41843, -76183 (notice 160, 162, 163, 171) | Chưa công bố chi tiết | Chưa rõ cơ chế; chúng tôi theo dõi và sẽ cập nhật trang này. |
 | CVE-2026-64607 | httpclient5 (rò kết nối) | Không bị ảnh hưởng: Fasti dùng httpclient5 5.6.5. |
-| GHSA-72hv-8253-57qq | jackson-core (độ dài số) | Không bị ảnh hưởng: Fasti dùng Jackson 2.21.8. |
+| GHSA-72hv-8253-57qq | jackson-core (độ dài số) | Không bị ảnh hưởng: Fasti dùng Jackson 2.21.9. |
 | Tomcat, Spring | CVE của máy chủ và framework đi kèm | Đã nâng phiên bản; lần quét Trivy 0.68.1 ngày 25/11/2026 trên image và bundle Tomcat 1.3.1 không thấy lỗi đã biết mức nghiêm trọng hay cao, và thấy một lỗi mức trung bình (OpenTelemetry, đã sửa trong 1.3.1). |
 
 ## Các thông báo cũ hơn vẫn liên quan tới mã 7.24

@@ -150,7 +150,7 @@ sau ở dạng chú thích:
 
 | Thiết lập | Ví dụ | Tác dụng |
 |---|---|---|
-| `camunda.bpm.generic-properties.properties.jdbc-statement-timeout` | 60 | số giây sau đó cơ sở dữ liệu hủy một câu lệnh; giữ cao hơn câu lệnh hợp lệ chậm nhất (báo cáo, dọn lịch sử, deployment lớn) |
+| `camunda.bpm.generic-properties.properties.jdbc-statement-timeout` | 300 | số giây sau đó cơ sở dữ liệu hủy một câu lệnh; giữ cao hơn câu lệnh hợp lệ chậm nhất (báo cáo, dọn lịch sử, deployment lớn) |
 | `camunda.bpm.generic-properties.properties.query-max-results-limit` | 10000 | số kết quả tối đa một truy vấn của người dùng đã đăng nhập (REST API, giao diện web) được trả về; khi đó yêu cầu lấy danh sách không phân trang sẽ lỗi "An unbound number of results is forbidden!", nên hãy thử giao diện web và mọi client REST trước |
 | `camunda.bpm.job-execution.backoff-time-in-millis`, `max-backoff` | 50, 5000 | nhiều node: node có lần lấy job bị node khác giành mất sẽ chờ rồi mới lấy tiếp, thời gian chờ tăng gấp đôi tới `max-backoff` |
 

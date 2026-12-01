@@ -47,6 +47,16 @@ registrasi klien Spring Security (`spring.security.oauth2.client.*`). Untuk **To
   JWKS penerbit hanya dengan algoritme asimetris (`rest.jws-algorithms`, default `RS256`), dan
   `iss`, `aud`, `exp`, `nbf` divalidasi. Run juga memerlukan `camunda.bpm.run.auth.enabled=true`.
   Cookie sesi browser tidak pernah digunakan untuk mengautentikasi `/engine-rest`.
+- **Satu ID pengguna untuk login web dan token bearer:** login web mengambil ID pengguna dari
+  `user-name-attribute` milik penyedia, sedangkan token bearer dari `rest.user-id-claim` (default `sub`).
+  Gunakan klaim yang sama untuk keduanya (misalnya `preferred_username`): dengan klaim yang
+  berbeda, satu orang memiliki dua ID, dan kontrol four-eyes, penugasan tugas, serta otorisasi
+  melihatnya sebagai dua orang. Sejak 1.3.2, peringatan saat startup menyebutkan kedua klaim
+  tersebut jika berbeda. Sejak 1.3.3, token yang klaimnya menulis ID secara berbeda dari
+  pengguna tersimpan (`JOHN` dan `john`, dengan penyimpanan identitas yang tidak membedakan
+  huruf besar/kecil) bertindak sebagai ID tersimpan, seperti pada login dengan kata sandi; jika
+  engine membaca pengguna dari token itu sendiri (penyedia identitas default di atas), klaim
+  itulah ID-nya.
 
 Contoh Keycloak (`configuration/default.yml` pada Run):
 

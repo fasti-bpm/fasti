@@ -47,6 +47,16 @@ Spring Security-Clientregistrierung (`spring.security.oauth2.client.*`). Hinweis
   JWKS des Ausstellers ausschließlich mit asymmetrischen Algorithmen geprüft (`rest.jws-algorithms`, standardmäßig `RS256`), und
   `iss`, `aud`, `exp`, `nbf` werden validiert. Run benötigt außerdem `camunda.bpm.run.auth.enabled=true`.
   Ein Browser-Sitzungscookie authentifiziert niemals Anfragen an `/engine-rest`.
+- **Eine Benutzer-ID für die Web-Anmeldung und Bearer-Token:** Die Web-Anmeldung übernimmt die
+  Benutzer-ID aus `user-name-attribute` des Anbieters, ein Bearer-Token aus `rest.user-id-claim`
+  (Standard `sub`). Verwenden Sie für beide denselben Claim (zum Beispiel `preferred_username`):
+  Bei unterschiedlichen Claims hat eine Person zwei IDs, und die Vier-Augen-Kontrolle, die
+  Aufgabenzuweisung und die Berechtigungen sehen zwei Personen. Seit 1.3.2 nennt eine Warnung beim
+  Start die beiden Claims, wenn sie sich unterscheiden. Seit 1.3.3 handelt ein Token, dessen Claim
+  die ID anders schreibt als der gespeicherte Benutzer (`JOHN` und `john`, bei einem
+  Identitätsspeicher, der die Groß-/Kleinschreibung ignoriert), unter der gespeicherten ID, wie es
+  auch bei einer Passwort-Anmeldung der Fall ist; wo die Engine Benutzer aus dem Token selbst liest
+  (der oben beschriebene Standard-Identitätsanbieter), ist der Claim die ID.
 
 Keycloak-Beispiel (`configuration/default.yml` von Run):
 

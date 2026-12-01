@@ -47,6 +47,14 @@
   発行者の JWKS で検証し（`rest.jws-algorithms`、デフォルトは `RS256`）、
   `iss`、`aud`、`exp`、`nbf` も検証します。Run では `camunda.bpm.run.auth.enabled=true` も必要です。
   ブラウザーのセッション Cookie が `/engine-rest` の認証に使用されることはありません。
+- **Web ログインと Bearer トークンで同じユーザー ID を使う：** Web ログインではプロバイダーの
+  `user-name-attribute` からユーザー ID を取得し、Bearer トークンでは `rest.user-id-claim`（デフォルトは `sub`）から取得します。
+  両方に同じクレーム（例：`preferred_username`）を使用してください。クレームが異なると 1 人のユーザーが
+  2 つの ID を持つことになり、4つの目の原則（four-eyes）、タスクの割り当て、権限の判定では 2 人の別人として扱われます。
+  1.3.2 以降、2 つのクレームが異なる場合は起動時にその名前を示す警告を出力します。1.3.3 以降は、
+  トークンのクレームが保存済みユーザーと表記違いの ID（`JOHN` と `john`。大文字小文字を区別しない
+  ID ストアの場合）であっても、パスワードログインと同様に保存済みの ID として動作します。
+  エンジンがトークン自体からユーザー情報を読み取る場合（上記のデフォルトの ID プロバイダー）は、クレームがそのまま ID になります。
 
 Keycloak の例（Run の `configuration/default.yml`）：
 

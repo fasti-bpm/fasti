@@ -15,6 +15,7 @@ import enCmmn from './locales/en/cmmn';
 import enCore from './locales/en/core';
 import enOps from './locales/en/ops';
 import enTools from './locales/en/tools';
+import { loadLibraryTexts } from '../modeler/libraryText';
 
 export type { LocaleManifest, MessageKey };
 
@@ -73,8 +74,9 @@ export function loadLocale(locale: Locale): Promise<void> {
   let pending = loading.get(locale);
   if (!pending) {
     const parts = Object.entries(messageModules).filter(([path]) => folder(path) === locale);
-    pending = Promise.all(parts.map(([, load]) => load()))
-      .then((messages) => {
+    // the editors' own texts come with the language, so that an editor opened later finds them
+    pending = Promise.all([Promise.all(parts.map(([, load]) => load())), loadLibraryTexts(locale)])
+      .then(([messages]) => {
         loaded.set(locale, Object.assign({}, ...messages) as Messages);
       })
       .finally(() => loading.delete(locale));

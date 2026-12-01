@@ -47,6 +47,15 @@ registro de cliente do Spring Security (`spring.security.oauth2.client.*`). Para
   JWKS do emissor usando apenas algoritmos assimétricos (`rest.jws-algorithms`, padrão `RS256`), e
   `iss`, `aud`, `exp`, `nbf` são validados. O Run também exige `camunda.bpm.run.auth.enabled=true`.
   Um cookie de sessão do navegador nunca autentica `/engine-rest`.
+- **Um único ID de usuário para o login web e os tokens bearer:** o login web obtém o ID do
+  usuário de `user-name-attribute` do provedor; um token bearer, de `rest.user-id-claim` (padrão `sub`).
+  Use a mesma declaração para ambos (por exemplo, `preferred_username`): com declarações diferentes,
+  uma mesma pessoa passa a ter dois IDs, e o controle de quatro olhos, a atribuição de tarefas e as
+  autorizações enxergam duas pessoas. Desde a 1.3.2, um aviso na inicialização nomeia as duas
+  declarações quando elas diferem. Desde a 1.3.3, um token cuja declaração grafa o ID de forma
+  diferente do usuário armazenado (`JOHN` e `john`, com um repositório de identidade que ignora
+  maiúsculas e minúsculas) atua como o ID armazenado, assim como um login por senha; onde o motor lê
+  os usuários do próprio token (o provedor de identidade padrão acima), a declaração é o ID.
 
 Exemplo com Keycloak (`configuration/default.yml` do Run):
 

@@ -47,6 +47,15 @@ enregistrement de client Spring Security (`spring.security.oauth2.client.*`). Po
   JWKS de l’émetteur avec des algorithmes asymétriques uniquement (`rest.jws-algorithms`, valeur par défaut : `RS256`), et
   `iss`, `aud`, `exp`, `nbf` sont validés. Run nécessite également `camunda.bpm.run.auth.enabled=true`.
   Un cookie de session de navigateur n’authentifie jamais les requêtes vers `/engine-rest`.
+- **Un seul ID d’utilisateur pour la connexion web et les jetons Bearer :** la connexion web prend l’ID
+  d’utilisateur dans `user-name-attribute` du fournisseur, un jeton Bearer dans `rest.user-id-claim` (valeur par défaut : `sub`).
+  Utilisez la même claim pour les deux (par exemple `preferred_username`) : avec des claims différentes, une
+  même personne a deux ID, et le contrôle à quatre yeux, l’attribution des tâches et les autorisations voient deux
+  personnes. Depuis la 1.3.2, un avertissement au démarrage nomme les deux claims lorsqu’elles diffèrent. Depuis la 1.3.3, un
+  jeton dont la claim écrit l’ID différemment de l’utilisateur enregistré (`JOHN` et `john`, avec un
+  référentiel d’identités qui ignore la casse) agit sous l’ID enregistré, comme une connexion par mot de passe ; lorsque le
+  moteur lit les utilisateurs dans le jeton lui-même (le fournisseur d’identité par défaut ci-dessus), la claim
+  est l’ID.
 
 Exemple Keycloak (`configuration/default.yml` de Run) :
 

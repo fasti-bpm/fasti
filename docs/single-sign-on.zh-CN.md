@@ -47,6 +47,14 @@
   根据颁发者的 JWKS 进行校验（`rest.jws-algorithms`，默认为 `RS256`），并
   验证 `iss`、`aud`、`exp`、`nbf`。Run 还需设置 `camunda.bpm.run.auth.enabled=true`。
   浏览器会话 Cookie 绝不会用于 `/engine-rest` 的身份验证。
+- **网页登录与 Bearer 令牌使用同一个用户 ID：**网页登录从提供方的
+  `user-name-attribute` 中获取用户 ID，Bearer 令牌则从 `rest.user-id-claim`（默认为 `sub`）中获取。
+  请对两者使用同一个声明（例如 `preferred_username`）：若声明不同，同一个人
+  就会有两个 ID，四眼原则控制、任务分配和授权会将其视为两个人。
+  自 1.3.2 起，两个声明不一致时，启动时会发出警告并指出这两个声明。自 1.3.3 起，
+  若令牌中的声明与已存储用户的 ID 大小写不同（`JOHN` 与 `john`，且
+  身份存储不区分大小写），则以已存储的 ID 为准，与密码登录一致；
+  在引擎直接从令牌读取用户的情况下（上文的默认身份提供方），以该声明作为 ID。
 
 Keycloak 示例（Run 的 `configuration/default.yml`）：
 

@@ -47,6 +47,15 @@ registro de cliente de Spring Security (`spring.security.oauth2.client.*`). Para
   JWKS del emisor utilizando únicamente algoritmos asimétricos (`rest.jws-algorithms`, valor predeterminado `RS256`), y
   se validan `iss`, `aud`, `exp`, `nbf`. Run también necesita `camunda.bpm.run.auth.enabled=true`.
   Una cookie de sesión del navegador nunca autentica `/engine-rest`.
+- **Un único ID de usuario para el inicio de sesión web y los tokens de portador:** el inicio de sesión web
+  toma el ID de usuario de `user-name-attribute` del proveedor; un token de portador, de `rest.user-id-claim`
+  (valor predeterminado `sub`). Utilice el mismo atributo para ambos (por ejemplo `preferred_username`): con
+  atributos distintos, una misma persona tiene dos ID, y el control de cuatro ojos, la asignación de tareas y
+  las autorizaciones ven a dos personas. Desde la versión 1.3.2, un aviso al arrancar nombra los dos atributos
+  cuando difieren. Desde la versión 1.3.3, un token cuyo atributo escribe el ID de forma distinta a la del
+  usuario almacenado (`JOHN` y `john`, con un almacén de identidades que ignora las mayúsculas) actúa como el
+  ID almacenado, igual que un inicio de sesión con contraseña; cuando el motor lee los usuarios del propio
+  token (el proveedor de identidad predeterminado indicado arriba), el atributo es el ID.
 
 Ejemplo de Keycloak (`configuration/default.yml` de Run):
 

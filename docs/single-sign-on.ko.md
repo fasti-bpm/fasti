@@ -47,6 +47,14 @@ Spring Security 클라이언트 등록(`spring.security.oauth2.client.*`)을 선
   JWKS로 검증하며(`rest.jws-algorithms`, 기본값 `RS256`),
   `iss`, `aud`, `exp`, `nbf`를 검증합니다. Run에는 `camunda.bpm.run.auth.enabled=true`도 필요합니다.
   브라우저 세션 쿠키로는 `/engine-rest`를 인증할 수 없습니다.
+- **웹 로그인과 Bearer 토큰의 단일 사용자 ID:** 웹 로그인은 제공자의 `user-name-attribute`에서,
+  Bearer 토큰은 `rest.user-id-claim`(기본값 `sub`)에서 사용자 ID를 가져옵니다.
+  둘 다 같은 클레임을 사용하세요(예: `preferred_username`). 클레임이 다르면 한 사람이
+  ID를 두 개 갖게 되어, 4-eyes 통제, 태스크 할당 및 권한 부여가 두 사람으로 인식합니다.
+  1.3.2부터는 두 클레임이 다를 때 시작 시 경고에 두 클레임의 이름이 표시됩니다. 1.3.3부터는
+  클레임의 ID 표기가 저장된 사용자와 다른 토큰(`JOHN`과 `john`, 대소문자를 구분하지 않는
+  ID 저장소의 경우)도 비밀번호 로그인과 마찬가지로 저장된 ID로 동작합니다. 엔진이 토큰에서
+  직접 사용자를 가져오는 경우(위의 기본 ID 제공자)에는 클레임이 곧 ID입니다.
 
 Keycloak 예시(Run의 `configuration/default.yml`):
 

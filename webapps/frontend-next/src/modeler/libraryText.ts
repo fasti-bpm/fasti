@@ -3,8 +3,6 @@
  * Copyright Fasti BPM contributors
  */
 import type { Locale } from '../i18n';
-import vi from './texts/vi';
-import bpmnVi from './texts/bpmn-vi';
 
 /**
  * The model libraries (dmn-js, form-js) write their own interface texts in
@@ -15,10 +13,24 @@ import bpmnVi from './texts/bpmn-vi';
  */
 export type LibraryTexts = Readonly<Record<string, string>>;
 
-const TEXTS: Partial<Record<Locale, LibraryTexts>> = { vi };
+// texts/<locale>.ts (dmn-js, form-js) and texts/bpmn-<locale>.ts (bpmn-js); each is a separate
+// chunk, loaded together with the messages of the language (see loadLocale).
+const textModules = import.meta.glob<LibraryTexts>('./texts/*.ts', { import: 'default' });
+const loadedTexts = new Map<string, LibraryTexts>();
 
+/** Loads the library texts of a language; resolves at once if it has none or they are loaded. */
+export async function loadLibraryTexts(locale: Locale): Promise<void> {
+  await Promise.all(
+    [locale, `bpmn-${locale}`].map(async (name) => {
+      const load = textModules[`./texts/${name}.ts`];
+      if (load && !loadedTexts.has(name)) loadedTexts.set(name, await load());
+    }),
+  );
+}
+
+/** The texts of dmn-js and form-js in a language once loaded; empty for English. */
 export function libraryTexts(locale: Locale): LibraryTexts {
-  return TEXTS[locale] ?? {};
+  return loadedTexts.get(locale) ?? {};
 }
 
 export type Translate = (template: string, replacements?: Record<string, unknown>) => string;
@@ -45,11 +57,9 @@ export function dmnTranslation(locale: Locale) {
   };
 }
 
-const BPMN_TEXTS: Partial<Record<Locale, LibraryTexts>> = { vi: bpmnVi };
-
 /** The texts of the bpmn-js palette, context pad and menus in a language; empty for English. */
 export function bpmnTexts(locale: Locale): LibraryTexts {
-  return BPMN_TEXTS[locale] ?? {};
+  return loadedTexts.get(`bpmn-${locale}`) ?? {};
 }
 
 interface PopupEntry {

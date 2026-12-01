@@ -59,7 +59,16 @@ các mục dưới đây là khác biệt so với bản đó.
   starter, not only in Run and the container image.
 - **Reproducible image layers.** The release image is built with `SOURCE_DATE_EPOCH` set to the
   time of the release commit and `rewrite-timestamp`, so that unchanged content gives the same
-  layers in every build.
+  layers in every build. Measured on four builds (two at the same time, two at later release
+  times, one with a changed application): the GraalJS layer (28.6 MB) and the layer of the other
+  third-party jars (67.5 MB) came out identical in all four. An update that keeps its
+  third-party jars therefore downloads about 41 MB (the Fasti jars and configuration, and the
+  Alpine package updates) over an earlier image instead of about 137 MB.
+- **Editors in every language of the web UI.** The BPMN, DMN and form editors (palette,
+  context pad, menus, decision tables, form fields) were translated only into Vietnamese; they
+  now follow the other eleven languages as well. The texts of a language are loaded with it.
+- **Libraries.** Jackson 2.21.9, nimbus-jose-jwt 10.11, the SQL Server driver 13.6.3, JUnit
+  5.14.5; GitHub Actions and the libraries of the web UI to their latest patch releases.
 
 ### Fixed
 
@@ -91,6 +100,10 @@ các mục dưới đây là khác biệt so với bản đó.
   could omit `variablesTruncated`, and the last variable listed could show the value of an outer
   scope instead of the one the task sees. The answer now says when it is cut and lists only
   variables whose visible value was read.
+- **Long values beyond 2^53 in the web UI.** A `Long` variable larger than 9,007,199,254,740,991
+  was shown rounded, since the browser read it as a JavaScript number. Such a value is now
+  shown with all its digits. It still cannot be changed in the web UI (the form says so); use
+  the REST API.
 
 ## [1.3.2] - 2026-11-27
 

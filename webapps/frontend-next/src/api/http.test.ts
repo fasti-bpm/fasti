@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { config, loadConfig } from '../config';
 import { empty, fakeServer, json, text } from '../test/server';
-import { ApiError, apiUrl, invalidateCsrfToken, onUnauthorized, request } from './http';
+import { ApiError, apiUrl, invalidateCsrfToken, onUnauthorized, parseJson, request } from './http';
 
 const ENGINES = '/engine/engine';
 const CLAIM = '/engine/engine/default/task/t1/claim';
@@ -230,5 +230,29 @@ describe('requests', () => {
       credentials: 'same-origin',
       redirect: 'error',
     });
+  });
+});
+
+describe('large integers', () => {
+  it('keeps a Long beyond 2^53 as its exact digits', () => {
+    expect(parseJson('{"value":9007199254740993,"type":"Long"}')).toEqual({ value: '9007199254740993', type: 'Long' });
+    expect(parseJson('[-9223372036854775808, 9223372036854775807]')).toEqual(['-9223372036854775808', '9223372036854775807']);
+  });
+
+  it('leaves safe integers, fractions, exponents and strings as they are', () => {
+    expect(parseJson('{"a":9007199254740991,"b":1234567890.12345678901234567,"c":1.5E+12345678901234567}')).toEqual({
+      a: 9007199254740991,
+      b: 1234567890.1234567,
+      c: Infinity,
+    });
+    expect(parseJson('{"s":"id 12345678901234567890 \\" 98765432109876543210","n":0.12345678901234567890}')).toEqual({
+      s: 'id 12345678901234567890 " 98765432109876543210',
+      n: 0.12345678901234568,
+    });
+  });
+
+  it('applies to engine responses', async () => {
+    fakeServer({ [`GET ${ENGINES}`]: () => text('{"value":12345678901234567890}', 'application/json') });
+    expect(await request(ENGINES)).toEqual({ value: '12345678901234567890' });
   });
 });

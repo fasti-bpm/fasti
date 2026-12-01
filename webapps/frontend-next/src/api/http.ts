@@ -215,6 +215,22 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   return response;
 }
 
+// Strings, or an integer literal with no fraction or exponent that stands on its own.
+const UNSAFE_INTEGER_CANDIDATE = /"(?:[^"\\]|\\.)*"|(?<![\w.+-])-?\d{16,}(?![\w.])/g;
+
+/**
+ * Parses an engine response. A Long beyond 2^53 cannot be held exactly by a JavaScript number,
+ * so such an integer is kept as the string of its digits instead of being rounded.
+ */
+export function parseJson(text: string): unknown {
+  if (!/\d{16}/.test(text)) return JSON.parse(text);
+  return JSON.parse(
+    text.replace(UNSAFE_INTEGER_CANDIDATE, (token) =>
+      token.startsWith('"') || Number.isSafeInteger(Number(token)) ? token : `"${token}"`,
+    ),
+  );
+}
+
 function isCsrfRejection(response: Response, text: string): boolean {
   return (
     response.status === 403 &&
@@ -346,7 +362,7 @@ export async function requestWithHeaders<T = unknown>(
     return { body: undefined as T, headers: response.headers };
   }
   if ((response.headers.get('Content-Type') ?? '').includes('json')) {
-    return { body: JSON.parse(text) as T, headers: response.headers };
+    return { body: parseJson(text) as T, headers: response.headers };
   }
   return { body: text as T, headers: response.headers };
 }

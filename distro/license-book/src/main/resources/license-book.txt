@@ -993,7 +993,7 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.core:jackson-core:jar:2.21.8
+com.fasterxml.jackson.core:jackson-core:jar:2.21.9
 https://github.com/FasterXML/jackson-core
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
@@ -1043,7 +1043,7 @@ See Schubfach-LICENSE.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.core:jackson-databind:jar:2.21.8
+com.fasterxml.jackson.core:jackson-databind:jar:2.21.9
 https://github.com/FasterXML/jackson-databind
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
@@ -1072,7 +1072,7 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.21.8
+com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.21.9
 http://github.com/FasterXML/jackson-modules-java8
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1096,7 +1096,7 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.21.8
+com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.21.9
 http://github.com/FasterXML/jackson-modules-java8
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1120,13 +1120,13 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-base:jar:2.21.8
+com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-base:jar:2.21.9
 https://github.com/FasterXML/jackson-jakarta-rs-providers
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider:jar:2.21.8
+com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider:jar:2.21.9
 https://github.com/FasterXML/jackson-jakarta-rs-providers
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1153,7 +1153,7 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.jaxrs:jackson-jaxrs-base:jar:2.21.8
+com.fasterxml.jackson.jaxrs:jackson-jaxrs-base:jar:2.21.9
 https://github.com/FasterXML/jackson-jaxrs-providers
 Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Jackson is a high-performance, Free/Open Source JSON processing library.
@@ -1163,7 +1163,7 @@ It is currently developed by a community of developers: https://github.com/Faste
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:jar:2.21.8
+com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:jar:2.21.9
 https://github.com/FasterXML/jackson-jaxrs-providers
 Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1190,13 +1190,13 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-annotations:jar:2.21.8
+com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-annotations:jar:2.21.9
 https://github.com/FasterXML/jackson-modules-base
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.module:jackson-module-jaxb-annotations:jar:2.21.8
+com.fasterxml.jackson.module:jackson-module-jaxb-annotations:jar:2.21.9
 https://github.com/FasterXML/jackson-modules-base
 Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1223,7 +1223,7 @@ from the source code management (SCM) system project uses.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.fasterxml.jackson.module:jackson-module-parameter-names:jar:2.21.8
+com.fasterxml.jackson.module:jackson-module-parameter-names:jar:2.21.9
 http://github.com/FasterXML/jackson-modules-java8
 Copyright: 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
 Notice file (META-INF/NOTICE):
@@ -1368,7 +1368,7 @@ Copyright 2012-2022, Connect2id Ltd.
 Licensed under Apache 2.0
 
 ===========================================================================================
-com.nimbusds:nimbus-jose-jwt:jar:10.10
+com.nimbusds:nimbus-jose-jwt:jar:10.11
 https://bitbucket.org/connect2id/nimbus-jose-jwt/src/10.10/
 Copyright: 2012 - 2026, Connect2id Ltd.
 Licensed under Apache 2.0
@@ -15986,7 +15986,7 @@ GNU Lesser General Public License version 2.1 (LGPL-2.1). The jar is shipped unm
 separate file and can be replaced by the user (see the LGPL section above). Source:
 https://github.com/mariadb-corporation/mariadb-connector-j
 
-com.microsoft.sqlserver:mssql-jdbc:jar:13.6.2
+com.microsoft.sqlserver:mssql-jdbc:jar:13.6.3
 https://github.com/microsoft/mssql-jdbc
 MIT License. Copyright (c) Microsoft Corporation.
 

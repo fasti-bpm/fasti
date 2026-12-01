@@ -192,7 +192,7 @@ Bundled (licences in the License Book and NOTICE): PostgreSQL 42.7.15 (BSD-2-Cla
 Connector/J 9.7.0 (GPLv2 with the Universal FOSS Exception), MariaDB Connector/J 3.5.11
 (LGPL-2.1, unless built
 with `skipMariadbDriver`; then MariaDB is reached through MySQL Connector/J), SQL Server
-13.6.2.jre11 (MIT; encrypts by default: you may need `encrypt=false` or
+13.6.3.jre11 (MIT; encrypts by default: you may need `encrypt=false` or
 `trustServerCertificate=true`), H2 2.5.252. Oracle (`ojdbc11.jar`) and DB2 (`jcc.jar`) are
 licensed separately and not redistributed: add them in a derived image
 (`COPY ojdbc11.jar /fasti/configuration/userlib/`) or mount a directory and set

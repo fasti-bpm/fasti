@@ -129,7 +129,7 @@ with security fixes.
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker image** (`fastidev/fasti-bpm`, amd64 and arm64): <https://fasti.dev/install>; step by
   step in [docs/install-docker.md](docs/install-docker.md), all variables in
   [distro/docker/README.md](distro/docker/README.md#environment-variables).
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat bundle**, without Docker: <https://fasti.dev/download>. Ready-made Tomcat 1.3.1 bundle:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat bundle**, without Docker: <https://fasti.dev/download>. Ready-made Tomcat 1.3.3 bundle:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
@@ -211,7 +211,9 @@ plainly what changes.
 
 ## Roadmap
 
-This is a plan, not a commitment to dates. Released in `1.3.0`:
+This is a plan, not a commitment to dates. Released in `1.3.1` to `1.3.3`: security fixes from our
+own test of 1.3.0 and from later reviews, Db2 12.1 tested, and the BPMN, DMN and form editors in all
+twelve languages. Released in `1.3.0`:
 [process analytics](docs/process-analytics.md) with a heat map on the diagram, bottlenecks,
 percentiles, rework, the trend and user-task times, computed by the database. Released in `1.2.1`: faster authorization checks, a
 smaller image that starts faster and uses less memory

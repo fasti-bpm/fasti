@@ -67,7 +67,7 @@ Vollständige Anleitung, auch mit Ihrer eigenen Datenbank: <https://fasti.dev/in
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker-Image** (`fastidev/fasti-bpm`, amd64 und arm64): <https://fasti.dev/install>;
   Schritt für Schritt in [docs/install-docker.de.md](../install-docker.de.md), alle Variablen in
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables).
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat-Bundle**, ohne Docker: <https://fasti.dev/download>. Fertiges Tomcat 1.3.1-Bundle:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat-Bundle**, ohne Docker: <https://fasti.dev/download>. Fertiges Tomcat 1.3.3-Bundle:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 

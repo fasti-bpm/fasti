@@ -119,7 +119,7 @@ vá bảo mật.
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Image Docker** (`fastidev/fasti-bpm`, amd64 và arm64): <https://fasti.dev/install>;
   từng bước trong [docs/install-docker.vi.md](../install-docker.vi.md), toàn bộ biến trong
   [distro/docker/README.vi.md](../../distro/docker/README.vi.md).
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Gói Tomcat**, không dùng Docker: <https://fasti.dev/download>. Gói Tomcat 1.3.1 dựng sẵn:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Gói Tomcat**, không dùng Docker: <https://fasti.dev/download>. Gói Tomcat 1.3.3 dựng sẵn:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
@@ -200,7 +200,9 @@ nói rõ những gì thay đổi.
 
 ## Lộ trình
 
-Đây là kế hoạch, không phải cam kết về ngày. Đã phát hành trong `1.3.0`:
+Đây là kế hoạch, không phải cam kết về ngày. Đã phát hành từ `1.3.1` đến `1.3.3`: các bản vá bảo mật
+từ đợt kiểm thử 1.3.0 do chính chúng tôi thực hiện và các đợt rà soát sau đó, đã kiểm thử Db2 12.1, và
+trình soạn thảo BPMN, DMN, biểu mẫu bằng cả mười hai ngôn ngữ. Đã phát hành trong `1.3.0`:
 [phân tích quy trình](../process-analytics.vi.md) với bản đồ nhiệt trên sơ đồ, điểm nghẽn, phân
 vị, phần làm lại, xu hướng và thời gian của user task, do cơ sở dữ liệu tính. Đã phát hành trong `1.2.1`: kiểm tra phân quyền nhanh
 hơn, image nhỏ hơn, khởi động nhanh hơn và dùng ít bộ nhớ hơn

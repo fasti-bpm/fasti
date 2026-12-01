@@ -63,7 +63,7 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker 镜像**（`fastidev/fasti-bpm`，支持 amd64 和 arm64）：<https://fasti.dev/install>；分步说明见
   [docs/install-docker.zh-CN.md](../install-docker.zh-CN.md)，全部变量见
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables)。
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat 捆绑包**（不使用 Docker）：<https://fasti.dev/download>。预构建的 Tomcat 1.3.1 捆绑包：
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat 捆绑包**（不使用 Docker）：<https://fasti.dev/download>。预构建的 Tomcat 1.3.3 捆绑包：
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256)）
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256)）
 

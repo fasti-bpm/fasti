@@ -67,7 +67,7 @@ Guia completo, incluindo o seu próprio banco de dados: <https://fasti.dev/insta
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Imagem Docker** (`fastidev/fasti-bpm`, amd64 e arm64): <https://fasti.dev/install>; passo a
   passo em [docs/install-docker.pt-BR.md](../install-docker.pt-BR.md), todas as variáveis em
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables).
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Pacote Tomcat**, sem Docker: <https://fasti.dev/download>. Pacote Tomcat 1.3.1 pronto para uso:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Pacote Tomcat**, sem Docker: <https://fasti.dev/download>. Pacote Tomcat 1.3.3 pronto para uso:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 

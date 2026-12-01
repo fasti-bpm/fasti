@@ -66,7 +66,7 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker इमेज** (`fastidev/fasti-bpm`, amd64 और arm64): <https://fasti.dev/install>; चरण-दर-चरण
   निर्देश [docs/install-docker.hi.md](../install-docker.hi.md) में, सभी वेरिएबल
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables) में।
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat बंडल**, Docker के बिना: <https://fasti.dev/download>। तैयार Tomcat 1.3.1 बंडल:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat बंडल**, Docker के बिना: <https://fasti.dev/download>। तैयार Tomcat 1.3.3 बंडल:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 

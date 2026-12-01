@@ -65,7 +65,7 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker イメージ**（`fastidev/fasti-bpm`、amd64 および arm64）：<https://fasti.dev/install>。手順は
   [docs/install-docker.ja.md](../install-docker.ja.md)、すべての変数は
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables) を参照してください。
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat バンドル**（Docker を使わない場合）：<https://fasti.dev/download>。ビルド済みの Tomcat 1.3.1 バンドル：
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat バンドル**（Docker を使わない場合）：<https://fasti.dev/download>。ビルド済みの Tomcat 1.3.3 バンドル：
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256)）
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256)）
 

@@ -65,7 +65,7 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 - <a id="one-command-on-your-existing-camunda-724-database"></a>**Docker 이미지**(`fastidev/fasti-bpm`, amd64 및 arm64): <https://fasti.dev/install>. 단계별 안내는
   [docs/install-docker.ko.md](../install-docker.ko.md), 모든 변수는
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables)를 참조하세요.
-- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat 번들**(Docker 없이): <https://fasti.dev/download>. 사전 빌드된 Tomcat 1.3.1 번들:
+- <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat 번들**(Docker 없이): <https://fasti.dev/download>. 사전 빌드된 Tomcat 1.3.3 번들:
   - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
   - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 

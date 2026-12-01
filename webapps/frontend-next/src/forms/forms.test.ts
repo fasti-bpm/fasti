@@ -261,3 +261,12 @@ describe('errors', () => {
     expect(describeError(new ApiError('client', 409), en).hint).toBe('Refresh to see the current state, then try again.');
   });
 });
+
+describe('Long values beyond 2^53', () => {
+  it('keeps one read as its digits a Long when the form sends it back', () => {
+    const variables = { big: { value: '9007199254740993', type: 'Long' } };
+    expect(formDataToVariables(variablesToFormData(variables), variables)).toEqual({
+      big: { value: '9007199254740993', type: 'Long' },
+    });
+  });
+});

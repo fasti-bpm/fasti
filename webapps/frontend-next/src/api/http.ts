@@ -224,11 +224,16 @@ const UNSAFE_INTEGER_CANDIDATE = /"(?:[^"\\]|\\.)*"|(?<![\w.+-])-?\d{16,}(?![\w.
  */
 export function parseJson(text: string): unknown {
   if (!/\d{16}/.test(text)) return JSON.parse(text);
-  return JSON.parse(
-    text.replace(UNSAFE_INTEGER_CANDIDATE, (token) =>
+  let kept: string;
+  try {
+    kept = text.replace(UNSAFE_INTEGER_CANDIDATE, (token) =>
       token.startsWith('"') || Number.isSafeInteger(Number(token)) ? token : `"${token}"`,
-    ),
-  );
+    );
+  } catch {
+    // a single string of tens of megabytes exhausts the regular expression: read it as before
+    return JSON.parse(text);
+  }
+  return JSON.parse(kept);
 }
 
 function isCsrfRejection(response: Response, text: string): boolean {

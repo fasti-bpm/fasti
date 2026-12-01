@@ -188,6 +188,12 @@ public class UserPreferencesResourceTest {
 
     // after reading again it may save; weak tags and "*" are accepted, no header saves anyway
     assertThat(put("{\"theme\":\"dark\",\"locale\":\"vi\"}", "W/" + afterFirst).getStatus()).isEqualTo(204);
+    // a compressing proxy (Apache httpd mod_deflate) hands out the tag with a suffix
+    String current = resource.get(ENGINE).getHeaderString("ETag");
+    assertThat(put("{\"theme\":\"light\"}", current.replaceFirst("\"$", "-gzip\"")).getStatus()).isEqualTo(204);
+    assertThat(put("{\"theme\":\"dark\"}", current.replaceFirst("\"$", "-gzip\"")).getStatus()).isEqualTo(412);
+    current = resource.get(ENGINE).getHeaderString("ETag");
+    assertThat(put("{\"theme\":\"dark\",\"locale\":\"vi\"}", "W/" + current.replaceFirst("\"$", "--gzip\"")).getStatus()).isEqualTo(204);
     assertThat(put("{\"a\":1}", "*").getStatus()).isEqualTo(204);
     assertThat(put("{\"a\":2}").getStatus()).isEqualTo(204);
     assertThat(resource.get(ENGINE).getEntity()).isEqualTo("{\"a\":2}");

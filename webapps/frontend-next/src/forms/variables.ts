@@ -125,6 +125,9 @@ export function formDataToVariables(
         known && isJsonVariable(known)
           ? { value: JSON.stringify(value), type: known.type, valueInfo: known.valueInfo }
           : { value: JSON.stringify(value), type: 'Json' };
+    } else if (typeof value === 'string' && existing[name]?.type === 'Long' && /^-?\d+$/.test(value)) {
+      // a Long beyond 2^53 is read as the string of its digits: it must stay a Long
+      variables[name] = { value, type: 'Long' };
     } else {
       variables[name] = { value };
     }

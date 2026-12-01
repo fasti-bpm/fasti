@@ -108,7 +108,11 @@ public class UserPreferencesResource {
     return Response.noContent().header(HttpHeaders.ETAG, UserPreferencesStore.etag(document)).build();
   }
 
-  /** The entity tag of an If-Match header, or {@code null} for none or "*"; weak tags compare as strong ones. */
+  /**
+   * The entity tag of an If-Match header, or {@code null} for none or "*". Weak tags compare as
+   * strong ones, and the suffix a compressing proxy appends inside the quotes is dropped (Apache
+   * httpd mod_deflate turns "abc" into "abc-gzip"), as the client sends back what it was given.
+   */
   static String expectedEtag(String ifMatch) {
     if (ifMatch == null || ifMatch.isBlank() || ifMatch.trim().equals("*")) {
       return null;
@@ -117,8 +121,11 @@ public class UserPreferencesResource {
     if (tag.startsWith("W/")) {
       tag = tag.substring(2);
     }
-    return tag;
+    return COMPRESSION_SUFFIX.matcher(tag).replaceFirst("\"");
   }
+
+  private static final java.util.regex.Pattern COMPRESSION_SUFFIX =
+      java.util.regex.Pattern.compile("(?:-{1,2}|;)(?:gzip|br|zstd|deflate)\"$");
 
   /** Checks a document and returns it normalized; throws if it is not acceptable. */
   static String validate(String text) {

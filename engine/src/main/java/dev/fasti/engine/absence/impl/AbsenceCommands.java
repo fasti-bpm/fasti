@@ -152,7 +152,9 @@ public final class AbsenceCommands {
     public Absence execute(CommandContext commandContext) {
       requireEnabled(settings);
       requireUserId(userId);
-      checkPermission(commandContext, Permissions.UPDATE, userId);
+      // on the ids the identity store keeps, which the absence is stored under, as the other
+      // commands check them
+      checkPermission(commandContext, Permissions.UPDATE, stored(commandContext, settings, userId));
 
       Date now = ClockUtil.getCurrentTime();
       Date start = from != null ? from : now;
@@ -187,9 +189,10 @@ public final class AbsenceCommands {
       if (storedUserId == null) {
         throw new BadUserRequestException("User '" + userId + "' does not exist.");
       }
-      String storedSubstituteId = mayRead(commandContext, substituteId)
-          ? AbsenceResolver.storedUserId(commandContext, substituteId)
-          : null;
+      String storedSubstituteId = AbsenceResolver.storedUserId(commandContext, substituteId);
+      if (storedSubstituteId != null && !mayRead(commandContext, storedSubstituteId)) {
+        storedSubstituteId = null;
+      }
       if (storedUserId.equals(storedSubstituteId)) {
         throw new BadUserRequestException("A user cannot be their own substitute.");
       }

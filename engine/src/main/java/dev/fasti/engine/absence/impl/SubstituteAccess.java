@@ -19,12 +19,15 @@ package dev.fasti.engine.absence.impl;
 import java.util.List;
 
 import dev.fasti.engine.foureyes.impl.FourEyesGuard;
+import org.camunda.bpm.engine.authorization.Authorization;
 import org.camunda.bpm.engine.authorization.Permissions;
 import org.camunda.bpm.engine.authorization.ProcessDefinitionPermissions;
 import org.camunda.bpm.engine.authorization.Resources;
 import org.camunda.bpm.engine.identity.Group;
+import org.camunda.bpm.engine.impl.db.entitymanager.cache.DbEntityCache;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.camunda.bpm.engine.impl.interceptor.CommandContext;
+import org.camunda.bpm.engine.impl.persistence.entity.AuthorizationEntity;
 import org.camunda.bpm.engine.impl.persistence.entity.AuthorizationManager;
 import org.camunda.bpm.engine.impl.persistence.entity.TaskEntity;
 import org.slf4j.Logger;
@@ -122,12 +125,30 @@ public final class SubstituteAccess {
     // a manager of its own: the one of the command remembers per command whether revocations
     // exist, for whichever user it checked first, and would mix the caller up with the substitute
     AuthorizationManager authorizations = new AuthorizationManager();
-    if (authorizations.isAuthorized(userId, groups, Permissions.READ, Resources.TASK, task.getId())) {
+    if (pendingReadGrant(commandContext, task, userId, groups)
+        || authorizations.isAuthorized(userId, groups, Permissions.READ, Resources.TASK, task.getId())) {
       return true;
     }
     String key = task.getProcessDefinition() == null ? null : task.getProcessDefinition().getKey();
     return key != null
         && authorizations.isAuthorized(userId, groups, ProcessDefinitionPermissions.READ_TASK,
             Resources.PROCESS_DEFINITION, key);
+  }
+
+  /**
+   * Whether the command is about to grant the user READ on the task. A new task gets its default
+   * authorizations (a candidate user or group may read it) in this command, but they reach the
+   * database only when it ends, so the query of {@link AuthorizationManager} does not see them yet
+   * when the task is created or assigned.
+   */
+  static boolean pendingReadGrant(CommandContext commandContext, TaskEntity task, String userId, List<String> groups) {
+    DbEntityCache cache = commandContext.getDbEntityManager().getDbEntityCache();
+    return commandContext.getDbEntityManager().getCachedEntitiesByType(AuthorizationEntity.class).stream()
+        .filter(cache::isTransient)
+        .anyMatch(grant -> grant.getAuthorizationType() == Authorization.AUTH_TYPE_GRANT
+            && grant.getResourceType() == Resources.TASK.resourceType()
+            && task.getId().equals(grant.getResourceId())
+            && (userId.equals(grant.getUserId()) || (grant.getGroupId() != null && groups.contains(grant.getGroupId())))
+            && grant.isPermissionGranted(Permissions.READ));
   }
 }

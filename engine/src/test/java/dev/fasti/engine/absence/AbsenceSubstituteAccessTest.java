@@ -144,6 +144,23 @@ public class AbsenceSubstituteAccessTest {
   }
 
   @Test
+  public void shouldGiveATaskToASubstituteWhoIsACandidateOfIt() {
+    // the default authorizations of the candidates are written only when the command ends
+    testRule.deploy(Bpmn.createExecutableProcess("team").camundaHistoryTimeToLive(180)
+        .startEvent().userTask("task").camundaAssignee("alice").camundaCandidateGroups("accounting")
+        .endEvent().done());
+    identityService.saveGroup(identityService.newGroup("accounting"));
+    identityService.createMembership("bob", "accounting");
+    configuration.setAuthorizationEnabled(true);
+    try {
+      assertThat(start("team").getAssignee()).isEqualTo("bob");
+    } finally {
+      configuration.setAuthorizationEnabled(false);
+      identityService.deleteGroup("accounting");
+    }
+  }
+
+  @Test
   public void shouldHonourARevocationOfTheSubstitute() {
     testRule.deploy(PROCESS);
     // bob may read the tasks through his group, but that is revoked for him

@@ -283,6 +283,23 @@ public class HttpBasicAuthenticationCacheTest {
   }
 
   @Test
+  public void shouldFailIfTheIdentityStoreCannotBeRead() {
+    when(identityService.checkPassword("animal", "secret")).thenReturn(true);
+    UserQuery failing = mock(UserQuery.class, RETURNS_SELF);
+    when(failing.singleResult()).thenThrow(new ProcessEngineException("LDAP server unavailable"));
+    when(identityService.createUserQuery()).thenReturn(failing);
+    provider.setCacheTimeToLiveMillis(60_000);
+
+    assertThatThrownBy(() -> provider.extractAuthenticatedUser(request("animal", "secret"), engine))
+        .isInstanceOf(ProcessEngineException.class);
+    // nothing was cached under the typed spelling
+    when(failing.singleResult()).thenReturn(null);
+    assertThat(provider.extractAuthenticatedUser(request("animal", "secret"), engine).getAuthenticatedUser())
+        .isEqualTo("animal");
+    verify(identityService, times(2)).checkPassword("animal", "secret");
+  }
+
+  @Test
   public void shouldRejectNegativeTimeToLive() {
     assertThatThrownBy(() -> provider.setCacheTimeToLiveMillis(-1)).isInstanceOf(IllegalArgumentException.class);
   }

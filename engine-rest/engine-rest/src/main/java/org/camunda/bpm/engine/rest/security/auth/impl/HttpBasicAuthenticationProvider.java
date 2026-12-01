@@ -175,14 +175,18 @@ public class HttpBasicAuthenticationProvider implements AuthenticationProvider {
 
   /**
    * Fasti: the id the identity service stores for the user whose password was just checked
-   * under the given name, or the name itself if the user cannot be read or the name matches more
-   * than one user.
+   * under the given name, or the name itself if the name matches more than one user. A failure
+   * to read the user fails the request, as for bearer tokens: it must not go on, and be cached,
+   * under a spelling the store did not confirm.
    */
   protected String canonicalUserId(ProcessEngine engine, String userName) {
     User user;
     try {
       user = engine.getIdentityService().createUserQuery().userId(userName).singleResult();
     } catch (ProcessEngineException e) {
+      if (!CanonicalUserIds.isAmbiguous(e)) {
+        throw e;
+      }
       // an identity provider that finds more than one user for the id: no stored id to choose
       return userName;
     }

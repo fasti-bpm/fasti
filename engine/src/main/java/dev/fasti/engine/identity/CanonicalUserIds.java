@@ -136,7 +136,8 @@ public final class CanonicalUserIds {
     }
   }
 
-  static boolean isAmbiguous(ProcessEngineException e) {
+  /** Whether a user query failed because the id matched more than one user. */
+  public static boolean isAmbiguous(ProcessEngineException e) {
     String message = e.getMessage();
     return message != null && message.contains("Query return") && message.contains("results instead of max 1");
   }

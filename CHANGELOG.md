@@ -12,6 +12,8 @@ các mục dưới đây là khác biệt so với bản đó.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-01
+
 ### Security
 
 - **User-id spelling with bearer tokens and single sign-on.** 1.3.2 gave REST Basic and MCP

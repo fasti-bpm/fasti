@@ -28,11 +28,11 @@
 อิมเมจเผยแพร่สำหรับ amd64 และ arm64 ในสองแหล่ง:
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
-docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
+docker pull fastidev/fasti-bpm:1.3.3              # Docker Hub
+docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.3     # GitHub Container Registry
 ```
 
-แท็ก: `1.3.2` (รุ่นนั้นโดยเฉพาะ), `1.3` (รุ่นแพตช์ล่าสุดของ 1.3) และ `latest` (รุ่นที่มี
+แท็ก: `1.3.3` (รุ่นนั้นโดยเฉพาะ), `1.3` (รุ่นแพตช์ล่าสุดของ 1.3) และ `latest` (รุ่นที่มี
 หมายเลขเวอร์ชันสูงสุด: รุ่นบำรุงรักษาของสายที่เก่ากว่า เช่น 1.2.4 หลัง 1.3.0 ไม่ย้ายแท็กนี้ และรุ่นก่อนเผยแพร่
 ไม่ได้รับแท็กนี้) อิมเมจลงลายเซ็นด้วย cosign (แบบไม่ใช้คีย์, GitHub OIDC) และมาพร้อม SBOM และเอกสารรับรอง
 แหล่งที่มา ตั้งแต่ 1.0.1 ลายเซ็นอยู่ในรูปแบบ Sigstore bundle ของ cosign 3 ส่วนอิมเมจ 1.0.0
@@ -40,7 +40,7 @@ docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
 
 คุณยังสามารถสร้างอิมเมจจากซอร์สโค้ดได้ (ต้องใช้ JDK 17+ และเชื่อมต่อเครือข่ายไปยัง Maven
 Central, nodejs.org และ npm registry ได้) โดยใช้ชื่อ `fasti-bpm:local` แทน
-`fastidev/fasti-bpm:1.3.2` ในทุกคำสั่งด้านล่าง:
+`fastidev/fasti-bpm:1.3.3` ในทุกคำสั่งด้านล่าง:
 
 ```bash
 ./mvnw -pl distro/docker -am package -DskipTests
@@ -55,7 +55,7 @@ docker build -t fasti-bpm:local distro/docker/target/docker
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
   -v fasti-data:/fasti/data \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 - เปิด <http://localhost:8080/fasti/> แล้วลงชื่อเข้าใช้เป็น `admin`
@@ -103,7 +103,7 @@ docker run -d --name fasti --network fasti-net -p 127.0.0.1:8080:8080 \
   -v "$PWD/secrets/admin-password.txt:/run/secrets/admin-password:ro" \
   -e TZ=UTC \
   --memory 2g --stop-timeout 60 \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - `FASTI_DB_SCHEMA_UPDATE=true` จะสร้างเฉพาะตารางที่ยังไม่มีในฐานข้อมูลใหม่เท่านั้น Fasti จะไม่
@@ -132,7 +132,7 @@ docker compose -f docker-compose.postgres.yml up -d
 docker compose -f docker-compose.postgres.yml ps      # both services "healthy"
 ```
 
-ตัวแปรที่ตั้งค่าได้เมื่อเริ่มทำงาน: `FASTI_IMAGE` (ค่าเริ่มต้น `fastidev/fasti-bpm:1.3.2` เช่น
+ตัวแปรที่ตั้งค่าได้เมื่อเริ่มทำงาน: `FASTI_IMAGE` (ค่าเริ่มต้น `fastidev/fasti-bpm:1.3.3` เช่น
 `FASTI_IMAGE=fasti-bpm:local`), `FASTI_HOST_PORT` (ค่าเริ่มต้น `8080`), `TZ` (ค่าเริ่มต้น `UTC`)
 
 <a id="6-connecting-to-an-existing-camunda-7-database"></a>
@@ -160,7 +160,7 @@ docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -v /path/to/db-password:/run/secrets/db-password:ro \
   -e WAIT_FOR=db.example.com:5432 \
   -e TZ=UTC \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - พอร์ตผูกกับเครื่องนี้เท่านั้น หากต้องการเข้าถึงจากระยะไกล ให้ผ่าน reverse proxy ที่ใช้ HTTPS
@@ -233,12 +233,12 @@ Kubernetes: `livenessProbe` → `/actuator/health/liveness`, `readinessProbe` �
 
 ## 10. การอัปเกรดและย้อนกลับ
 
-**การอัปเกรด Fasti** (เช่น `1.1.0` → `1.3.2`):
+**การอัปเกรด Fasti** (เช่น `1.1.0` → `1.3.3`):
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2
+docker pull fastidev/fasti-bpm:1.3.3
 docker stop -t 60 fasti && docker rm fasti
-docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # same options as before
+docker run -d --name fasti ... fastidev/fasti-bpm:1.3.3 --production   # same options as before
 ```
 
 เมื่อใช้ Docker Compose: เปลี่ยน `FASTI_IMAGE` (หรือบรรทัด `image:`) จากนั้นเรียกใช้
@@ -282,7 +282,7 @@ docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # same op
 ## 12. การใช้งานโดยไม่ใช้ Docker
 
 ชุด Tomcat 1.3.1 พร้อมใช้งาน (หน้าดาวน์โหลด: https://fasti.dev/download):
-- [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-- [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+- [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+- [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-ตรวจสอบเช็กซัมก่อนแตกไฟล์ เช่น `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`
+ตรวจสอบเช็กซัมก่อนแตกไฟล์ เช่น `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`

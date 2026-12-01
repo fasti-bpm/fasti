@@ -24,7 +24,7 @@ Container Registry (`ghcr.io/fasti-bpm/fasti-bpm`) для amd64 и arm64:
 ```bash
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 Откройте <http://localhost:8080/fasti/> и войдите в систему. Без `DB_URL` образ использует базу данных H2
@@ -68,10 +68,10 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   инструкция — в [docs/install-docker.ru.md](../install-docker.ru.md), все переменные — в
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables).
 - <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Дистрибутив Tomcat**, без Docker: <https://fasti.dev/download>. Готовый дистрибутив Tomcat 1.3.1:
-  - [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-  - [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+  - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+  - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-  Перед распаковкой проверьте контрольную сумму, например командой `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`,
+  Перед распаковкой проверьте контрольную сумму, например командой `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   а перед запуском прочитайте `README.txt` в дистрибутиве.
 - **Встраивание** в Spring Boot или другое Java-приложение: новые координаты Maven
   (`dev.fasti.platform:fasti-*`), те же пакеты `org.camunda.bpm.*`; см.

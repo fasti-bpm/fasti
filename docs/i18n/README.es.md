@@ -24,7 +24,7 @@ Container Registry (`ghcr.io/fasti-bpm/fasti-bpm`), para amd64 y arm64:
 ```bash
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 Abra <http://localhost:8080/fasti/> e inicie sesión. Sin `DB_URL`, la imagen utiliza una base de datos H2
@@ -68,11 +68,11 @@ Guía completa, incluido el uso de su propia base de datos: <https://fasti.dev/i
   paso a paso en [docs/install-docker.es.md](../install-docker.es.md), todas las variables en
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables).
 - <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Paquete de Tomcat**, sin Docker: <https://fasti.dev/download>. Paquete de Tomcat 1.3.1 listo para usar:
-  - [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-  - [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+  - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+  - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
   Verifique la suma de comprobación antes de extraerlo, por ejemplo con
-  `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`, y lea `README.txt` en el paquete antes de
+  `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`, y lea `README.txt` en el paquete antes de
   iniciarlo.
 - **Integrado** en Spring Boot u otra aplicación Java: nuevas coordenadas de Maven
   (`dev.fasti.platform:fasti-*`), los mismos paquetes `org.camunda.bpm.*`; consulte

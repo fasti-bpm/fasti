@@ -24,7 +24,7 @@ Container Registry(`ghcr.io/fasti-bpm/fasti-bpm`)에서 제공됩니다.
 ```bash
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 <http://localhost:8080/fasti/>에 접속하여 로그인하세요. `DB_URL`이 없으면 이미지는 컨테이너 내부의 H2 데이터베이스를
@@ -66,10 +66,10 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   [docs/install-docker.ko.md](../install-docker.ko.md), 모든 변수는
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables)를 참조하세요.
 - <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat 번들**(Docker 없이): <https://fasti.dev/download>. 사전 빌드된 Tomcat 1.3.1 번들:
-  - [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-  - [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+  - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+  - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-  압축을 풀기 전에 체크섬을 확인하세요. 예: `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`.
+  압축을 풀기 전에 체크섬을 확인하세요. 예: `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.
   시작하기 전에 번들에 포함된 `README.txt`를 읽으세요.
 - **임베디드**(Spring Boot 또는 다른 Java 애플리케이션에 내장): 새로운 Maven 좌표
   (`dev.fasti.platform:fasti-*`), 동일한 `org.camunda.bpm.*` 패키지.

@@ -29,11 +29,11 @@ kesehatan, peningkatan versi, pengembalian versi, dan pemecahan masalah. Referen
 Image dipublikasikan untuk amd64 dan arm64 di dua tempat:
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
-docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
+docker pull fastidev/fasti-bpm:1.3.3              # Docker Hub
+docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.3     # GitHub Container Registry
 ```
 
-Tag: `1.3.2` (rilis tersebut secara spesifik), `1.3` (rilis patch terbaru dari 1.3), dan `latest` (rilis dengan
+Tag: `1.3.3` (rilis tersebut secara spesifik), `1.3` (rilis patch terbaru dari 1.3), dan `latest` (rilis dengan
 nomor versi tertinggi: rilis pemeliharaan dari lini lama, seperti 1.2.4 setelah 1.3.0, tidak memindahkannya,
 dan pra-rilis tidak pernah mendapatkannya). Image ditandatangani dengan cosign (tanpa kunci, GitHub OIDC) dan dilengkapi SBOM serta
 atestasi asal-usul. Sejak 1.0.1, tanda tangan menggunakan format Sigstore bundle dari cosign 3; image 1.0.0
@@ -41,7 +41,7 @@ memiliki tanda tangan dalam format cosign 2 yang lebih lama.
 
 Anda juga dapat membangun image dari kode sumber (memerlukan JDK 17+ dan akses jaringan ke Maven
 Central, nodejs.org, dan registri npm), lalu menggunakan nama `fasti-bpm:local` sebagai pengganti
-`fastidev/fasti-bpm:1.3.2` pada setiap perintah di bawah ini:
+`fastidev/fasti-bpm:1.3.3` pada setiap perintah di bawah ini:
 
 ```bash
 ./mvnw -pl distro/docker -am package -DskipTests
@@ -56,7 +56,7 @@ docker build -t fasti-bpm:local distro/docker/target/docker
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
   -v fasti-data:/fasti/data \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 - Buka <http://localhost:8080/fasti/> dan masuk sebagai `admin`.
@@ -104,7 +104,7 @@ docker run -d --name fasti --network fasti-net -p 127.0.0.1:8080:8080 \
   -v "$PWD/secrets/admin-password.txt:/run/secrets/admin-password:ro" \
   -e TZ=UTC \
   --memory 2g --stop-timeout 60 \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - `FASTI_DB_SCHEMA_UPDATE=true` hanya membuat tabel yang belum ada dalam basis data baru; Fasti tidak pernah
@@ -133,7 +133,7 @@ docker compose -f docker-compose.postgres.yml up -d
 docker compose -f docker-compose.postgres.yml ps      # both services "healthy"
 ```
 
-Variabel yang dapat Anda tetapkan saat memulai: `FASTI_IMAGE` (nilai bawaan `fastidev/fasti-bpm:1.3.2`, misalnya
+Variabel yang dapat Anda tetapkan saat memulai: `FASTI_IMAGE` (nilai bawaan `fastidev/fasti-bpm:1.3.3`, misalnya
 `FASTI_IMAGE=fasti-bpm:local`), `FASTI_HOST_PORT` (nilai bawaan `8080`), `TZ` (nilai bawaan `UTC`).
 
 <a id="6-connecting-to-an-existing-camunda-7-database"></a>
@@ -161,7 +161,7 @@ docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -v /path/to/db-password:/run/secrets/db-password:ro \
   -e WAIT_FOR=db.example.com:5432 \
   -e TZ=UTC \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - Port hanya terikat ke mesin ini; untuk akses jarak jauh, gunakan reverse proxy dengan HTTPS.
@@ -234,12 +234,12 @@ Kubernetes: `livenessProbe` → `/actuator/health/liveness`, `readinessProbe` �
 
 ## 10. Peningkatan dan pengembalian versi
 
-**Meningkatkan versi Fasti** (misalnya `1.1.0` → `1.3.2`):
+**Meningkatkan versi Fasti** (misalnya `1.1.0` → `1.3.3`):
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2
+docker pull fastidev/fasti-bpm:1.3.3
 docker stop -t 60 fasti && docker rm fasti
-docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # same options as before
+docker run -d --name fasti ... fastidev/fasti-bpm:1.3.3 --production   # same options as before
 ```
 
 Dengan Docker Compose: ubah `FASTI_IMAGE` (atau baris `image:`), lalu
@@ -283,7 +283,7 @@ Masih mengalami kendala? Buat issue GitHub dengan menyertakan log (hapus kata sa
 ## 12. Tanpa Docker
 
 Paket Tomcat 1.3.1 siap pakai (halaman unduhan: https://fasti.dev/download):
-- [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-- [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+- [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+- [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-Verifikasi checksum sebelum mengekstrak, misalnya `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`.
+Verifikasi checksum sebelum mengekstrak, misalnya `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.

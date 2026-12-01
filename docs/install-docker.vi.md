@@ -25,18 +25,18 @@ Services GmbH.
 Image cho amd64 và arm64, có ở hai nơi:
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
-docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
+docker pull fastidev/fasti-bpm:1.3.3              # Docker Hub
+docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.3     # GitHub Container Registry
 ```
 
-Tag: `1.3.2` (đúng một bản), `1.3` (bản vá mới nhất của 1.3) và `latest` (bản phát hành có số
+Tag: `1.3.3` (đúng một bản), `1.3` (bản vá mới nhất của 1.3) và `latest` (bản phát hành có số
 phiên bản cao nhất: bản bảo trì của một dòng cũ, ví dụ 1.2.4 ra sau 1.3.0, không đổi nó, và bản
 thử nghiệm như `-rc` không bao giờ được gắn). Image được ký bằng cosign (keyless, GitHub OIDC) và kèm SBOM và provenance.
 Từ 1.0.1, chữ ký dùng định dạng Sigstore bundle của cosign 3; image 1.0.0 mang chữ ký theo định
 dạng cũ của cosign 2.
 
 Cũng có thể build image từ mã nguồn (cần JDK 17+ và mạng tới Maven Central,
-nodejs.org, npm registry) rồi dùng tên `fasti-bpm:local` thay cho `fastidev/fasti-bpm:1.3.2` ở mọi
+nodejs.org, npm registry) rồi dùng tên `fasti-bpm:local` thay cho `fastidev/fasti-bpm:1.3.3` ở mọi
 lệnh bên dưới:
 
 ```bash
@@ -52,7 +52,7 @@ docker build -t fasti-bpm:local distro/docker/target/docker
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='đổi-mật-khẩu-này' \
   -v fasti-data:/fasti/data \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 - Mở <http://localhost:8080/fasti/> và đăng nhập bằng `admin`.
@@ -99,7 +99,7 @@ docker run -d --name fasti --network fasti-net -p 127.0.0.1:8080:8080 \
   -v "$PWD/secrets/admin-password.txt:/run/secrets/admin-password:ro" \
   -e TZ=UTC \
   --memory 2g --stop-timeout 60 \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - `FASTI_DB_SCHEMA_UPDATE=true` chỉ tạo các bảng còn thiếu của một cơ sở dữ liệu mới; Fasti không
@@ -127,7 +127,7 @@ docker compose -f docker-compose.postgres.yml up -d
 docker compose -f docker-compose.postgres.yml ps      # cả hai dịch vụ "healthy"
 ```
 
-Biến có thể đặt khi chạy: `FASTI_IMAGE` (mặc định `fastidev/fasti-bpm:1.3.2`, ví dụ
+Biến có thể đặt khi chạy: `FASTI_IMAGE` (mặc định `fastidev/fasti-bpm:1.3.3`, ví dụ
 `FASTI_IMAGE=fasti-bpm:local`), `FASTI_HOST_PORT` (mặc định `8080`), `TZ` (mặc định `UTC`).
 
 <a id="6-connecting-to-an-existing-camunda-7-database"></a>
@@ -153,7 +153,7 @@ docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -v /đường/dẫn/db-password:/run/secrets/db-password:ro \
   -e WAIT_FOR=db.example.com:5432 \
   -e TZ=UTC \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - Cổng chỉ mở trên máy này; truy cập từ xa hãy đi qua reverse proxy có HTTPS.
@@ -233,12 +233,12 @@ Kubernetes: `livenessProbe` → `/actuator/health/liveness`, `readinessProbe` �
 
 ## 10. Nâng cấp và quay lại
 
-**Nâng cấp Fasti** (ví dụ `1.1.0` → `1.3.2`):
+**Nâng cấp Fasti** (ví dụ `1.1.0` → `1.3.3`):
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2
+docker pull fastidev/fasti-bpm:1.3.3
 docker stop -t 60 fasti && docker rm fasti
-docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # cùng tham số như trước
+docker run -d --name fasti ... fastidev/fasti-bpm:1.3.3 --production   # cùng tham số như trước
 ```
 
 Với compose: đổi `FASTI_IMAGE` (hoặc dòng `image:`) rồi `docker compose -f docker-compose.postgres.yml up -d`.
@@ -283,10 +283,10 @@ Vẫn chưa được? Mở issue trên GitHub kèm log (bỏ mật khẩu). Lỗ
 ## 12. Không dùng Docker
 
 Gói Tomcat 1.3.1 dựng sẵn (trang tải: https://fasti.dev/download):
-- [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-- [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+- [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+- [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-Kiểm tra checksum trước khi giải nén, ví dụ `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`.
+Kiểm tra checksum trước khi giải nén, ví dụ `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.
 
 
 <a id="13-observability"></a>
@@ -312,11 +312,11 @@ Spring Boot cho Fasti BPM Run chạy ngoài Docker (`configuration/default.yml` 
 ### Log JSON
 
 ```bash
-docker run -d --name fasti -p 8080:8080 -e FASTI_LOG_FORMAT=json ... fastidev/fasti-bpm:1.3.2
+docker run -d --name fasti -p 8080:8080 -e FASTI_LOG_FORMAT=json ... fastidev/fasti-bpm:1.3.3
 docker logs fasti | head -1
 # {"@timestamp":"2026-11-21T09:12:03.120Z","log":{"level":"INFO","logger":"org.camunda.bpm.run.CamundaBpmRun"},
-#  "process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"fasti-bpm","version":"1.3.2","node":{}},
-#  "message":"Starting CamundaBpmRun v1.3.2 using Java 21 ...","ecs":{"version":"8.11"}}
+#  "process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"fasti-bpm","version":"1.3.3","node":{}},
+#  "message":"Starting CamundaBpmRun v1.3.3 using Java 21 ...","ecs":{"version":"8.11"}}
 ```
 
 Tên dịch vụ là `fasti-bpm`, trừ khi đặt `SPRING_APPLICATION_NAME`. Stack trace nằm trong chính
@@ -357,7 +357,7 @@ Metrics **không công khai**. Chọn một trong hai cách:
    docker run -d --name fasti -p 8080:8080 \
      -e FASTI_METRICS_PROMETHEUS_ENABLED=true \
      -e FASTI_METRICS_PROMETHEUS_TOKEN_FILE=/run/secrets/metrics-token \
-     -v "$PWD/metrics-token:/run/secrets/metrics-token:ro" ... fastidev/fasti-bpm:1.3.2
+     -v "$PWD/metrics-token:/run/secrets/metrics-token:ro" ... fastidev/fasti-bpm:1.3.3
    curl -s -H "Authorization: Bearer $(cat metrics-token)" http://localhost:8080/actuator/prometheus | head
    ```
 
@@ -393,7 +393,7 @@ token đã cấu hình là bắt buộc trên endpoint.
 docker run -d --name fasti -p 8080:8080 \
   -e FASTI_TRACING_ENABLED=true \
   -e OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \
-  ... fastidev/fasti-bpm:1.3.2
+  ... fastidev/fasti-bpm:1.3.3
 ```
 
 Mỗi request HTTP thành một trace; các lệnh engine mà request chạy (ví dụ truy vấn process

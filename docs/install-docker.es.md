@@ -29,11 +29,11 @@ de estado, actualización, reversión y resolución de problemas. Referencia com
 La imagen se publica para amd64 y arm64 en dos ubicaciones:
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
-docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
+docker pull fastidev/fasti-bpm:1.3.3              # Docker Hub
+docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.3     # GitHub Container Registry
 ```
 
-Etiquetas: `1.3.2` (exactamente esa versión), `1.3` (última versión de parche de 1.3) y `latest` (la
+Etiquetas: `1.3.3` (exactamente esa versión), `1.3` (última versión de parche de 1.3) y `latest` (la
 versión con el número más alto: una versión de mantenimiento de una línea anterior, como 1.2.4 tras
 1.3.0, no lo mueve, y las versiones preliminares nunca lo reciben). La imagen está firmada con cosign (sin claves, GitHub OIDC) e incluye
 una SBOM y una atestación de procedencia. A partir de 1.0.1 la firma usa el formato de bundle de
@@ -41,7 +41,7 @@ Sigstore de cosign 3; la imagen 1.0.0 lleva una firma en el formato anterior de 
 
 También puede compilar la imagen a partir del código fuente (requiere JDK 17+ y acceso de red a Maven
 Central, nodejs.org y al registro de npm) y usar el nombre `fasti-bpm:local` en lugar de
-`fastidev/fasti-bpm:1.3.2` en todos los comandos siguientes:
+`fastidev/fasti-bpm:1.3.3` en todos los comandos siguientes:
 
 ```bash
 ./mvnw -pl distro/docker -am package -DskipTests
@@ -56,7 +56,7 @@ docker build -t fasti-bpm:local distro/docker/target/docker
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
   -v fasti-data:/fasti/data \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 - Abra <http://localhost:8080/fasti/> e inicie sesión como `admin`.
@@ -104,7 +104,7 @@ docker run -d --name fasti --network fasti-net -p 127.0.0.1:8080:8080 \
   -v "$PWD/secrets/admin-password.txt:/run/secrets/admin-password:ro" \
   -e TZ=UTC \
   --memory 2g --stop-timeout 60 \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - `FASTI_DB_SCHEMA_UPDATE=true` solo crea las tablas que faltan en una base de datos nueva; Fasti nunca
@@ -133,7 +133,7 @@ docker compose -f docker-compose.postgres.yml up -d
 docker compose -f docker-compose.postgres.yml ps      # both services "healthy"
 ```
 
-Variables que puede configurar al arrancar: `FASTI_IMAGE` (valor predeterminado: `fastidev/fasti-bpm:1.3.2`, por
+Variables que puede configurar al arrancar: `FASTI_IMAGE` (valor predeterminado: `fastidev/fasti-bpm:1.3.3`, por
 ejemplo `FASTI_IMAGE=fasti-bpm:local`), `FASTI_HOST_PORT` (valor predeterminado: `8080`), `TZ` (valor predeterminado: `UTC`).
 
 <a id="6-connecting-to-an-existing-camunda-7-database"></a>
@@ -161,7 +161,7 @@ docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -v /path/to/db-password:/run/secrets/db-password:ro \
   -e WAIT_FOR=db.example.com:5432 \
   -e TZ=UTC \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - El puerto está vinculado únicamente a esta máquina; para el acceso remoto, use un proxy inverso con HTTPS.
@@ -234,12 +234,12 @@ Kubernetes: `livenessProbe` → `/actuator/health/liveness`, `readinessProbe` �
 
 ## 10. Actualización y reversión
 
-**Actualización de Fasti** (por ejemplo, `1.1.0` → `1.3.2`):
+**Actualización de Fasti** (por ejemplo, `1.1.0` → `1.3.3`):
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2
+docker pull fastidev/fasti-bpm:1.3.3
 docker stop -t 60 fasti && docker rm fasti
-docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # same options as before
+docker run -d --name fasti ... fastidev/fasti-bpm:1.3.3 --production   # same options as before
 ```
 
 Con Docker Compose: cambie `FASTI_IMAGE` (o la línea `image:`) y, a continuación, ejecute
@@ -283,7 +283,7 @@ Consulte el registro con `docker logs fasti` (o `docker compose logs fasti`).
 ## 12. Sin Docker
 
 Paquete de Tomcat 1.3.1 listo para usar (página de descarga: https://fasti.dev/download):
-- [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-- [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+- [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+- [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-Verifique la suma de comprobación antes de extraer el archivo, por ejemplo con `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`.
+Verifique la suma de comprobación antes de extraer el archivo, por ejemplo con `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.

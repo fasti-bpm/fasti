@@ -24,7 +24,7 @@ Container Registry (`ghcr.io/fasti-bpm/fasti-bpm`), pour amd64 et arm64 :
 ```bash
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 Ouvrez <http://localhost:8080/fasti/> et connectez-vous. Sans `DB_URL`, l’image utilise une base H2
@@ -68,11 +68,11 @@ Guide complet, y compris avec votre propre base de données : <https://fasti.dev
   pas à pas dans [docs/install-docker.fr.md](../install-docker.fr.md), toutes les variables dans
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables).
 - <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Distribution Tomcat**, sans Docker : <https://fasti.dev/download>. Distribution Tomcat 1.3.1 prête à l’emploi :
-  - [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-  - [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+  - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+  - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
   Vérifiez la somme de contrôle avant l’extraction, par exemple avec
-  `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`, et lisez `README.txt` dans la distribution avant
+  `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`, et lisez `README.txt` dans la distribution avant
   de la démarrer.
 - **Embarqué** dans Spring Boot ou une autre application Java : nouvelles coordonnées Maven
   (`dev.fasti.platform:fasti-*`), mêmes packages `org.camunda.bpm.*` ; voir

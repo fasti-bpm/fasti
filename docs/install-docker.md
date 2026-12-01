@@ -28,11 +28,11 @@ tracing; since 1.1.0). Full image reference:
 The image is published for amd64 and arm64 in two places:
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2              # Docker Hub
-docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.2     # GitHub Container Registry
+docker pull fastidev/fasti-bpm:1.3.3              # Docker Hub
+docker pull ghcr.io/fasti-bpm/fasti-bpm:1.3.3     # GitHub Container Registry
 ```
 
-Tags: `1.3.2` (exactly that release), `1.3` (latest patch release of 1.3) and `latest` (the
+Tags: `1.3.3` (exactly that release), `1.3` (latest patch release of 1.3) and `latest` (the
 highest release version: a maintenance release of an older line, such as 1.2.4 after 1.3.0, does
 not move it, and pre-releases never get it). The image is signed with cosign (keyless, GitHub OIDC) and carries
 an SBOM and a provenance attestation. From 1.0.1 on the signature is in the Sigstore bundle
@@ -40,7 +40,7 @@ format of cosign 3; the 1.0.0 image carries a signature in the older cosign 2 fo
 
 You can also build the image from source (needs JDK 17+ and network access to Maven
 Central, nodejs.org and the npm registry) and use the name `fasti-bpm:local` instead of
-`fastidev/fasti-bpm:1.3.2` in every command below:
+`fastidev/fasti-bpm:1.3.3` in every command below:
 
 ```bash
 ./mvnw -pl distro/docker -am package -DskipTests
@@ -55,7 +55,7 @@ docker build -t fasti-bpm:local distro/docker/target/docker
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
   -v fasti-data:/fasti/data \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 - Open <http://localhost:8080/fasti/> and sign in as `admin`.
@@ -103,7 +103,7 @@ docker run -d --name fasti --network fasti-net -p 127.0.0.1:8080:8080 \
   -v "$PWD/secrets/admin-password.txt:/run/secrets/admin-password:ro" \
   -e TZ=UTC \
   --memory 2g --stop-timeout 60 \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - `FASTI_DB_SCHEMA_UPDATE=true` only creates missing tables in a new database; Fasti never
@@ -132,7 +132,7 @@ docker compose -f docker-compose.postgres.yml up -d
 docker compose -f docker-compose.postgres.yml ps      # both services "healthy"
 ```
 
-Variables you can set when starting: `FASTI_IMAGE` (default `fastidev/fasti-bpm:1.3.2`, for
+Variables you can set when starting: `FASTI_IMAGE` (default `fastidev/fasti-bpm:1.3.3`, for
 example `FASTI_IMAGE=fasti-bpm:local`), `FASTI_HOST_PORT` (default `8080`), `TZ` (default `UTC`).
 
 <a id="6-connecting-to-an-existing-camunda-7-database"></a>
@@ -160,7 +160,7 @@ docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -v /path/to/db-password:/run/secrets/db-password:ro \
   -e WAIT_FOR=db.example.com:5432 \
   -e TZ=UTC \
-  fastidev/fasti-bpm:1.3.2 --production
+  fastidev/fasti-bpm:1.3.3 --production
 ```
 
 - The port is bound to this machine only; for remote access go through a reverse proxy with HTTPS.
@@ -239,12 +239,12 @@ Kubernetes: `livenessProbe` → `/actuator/health/liveness`, `readinessProbe` �
 
 ## 10. Upgrade and rollback
 
-**Upgrading Fasti** (for example `1.1.0` → `1.3.2`):
+**Upgrading Fasti** (for example `1.1.0` → `1.3.3`):
 
 ```bash
-docker pull fastidev/fasti-bpm:1.3.2
+docker pull fastidev/fasti-bpm:1.3.3
 docker stop -t 60 fasti && docker rm fasti
-docker run -d --name fasti ... fastidev/fasti-bpm:1.3.2 --production   # same options as before
+docker run -d --name fasti ... fastidev/fasti-bpm:1.3.3 --production   # same options as before
 ```
 
 With Docker Compose: change `FASTI_IMAGE` (or the `image:` line), then
@@ -289,10 +289,10 @@ Still stuck? Open a GitHub issue with the log (passwords removed). Security issu
 ## 12. Without Docker
 
 Ready-made Tomcat 1.3.1 bundle (download page: https://fasti.dev/download):
-- [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256))
-- [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256))
+- [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256))
+- [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz) ([SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256))
 
-Verify the checksum before extracting, for example `sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`.
+Verify the checksum before extracting, for example `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.
 
 <a id="13-observability"></a>
 
@@ -317,11 +317,11 @@ properties for Fasti BPM Run outside Docker (`configuration/default.yml` or
 ### JSON logs
 
 ```bash
-docker run -d --name fasti -p 8080:8080 -e FASTI_LOG_FORMAT=json ... fastidev/fasti-bpm:1.3.2
+docker run -d --name fasti -p 8080:8080 -e FASTI_LOG_FORMAT=json ... fastidev/fasti-bpm:1.3.3
 docker logs fasti | head -1
 # {"@timestamp":"2026-11-21T09:12:03.120Z","log":{"level":"INFO","logger":"org.camunda.bpm.run.CamundaBpmRun"},
-#  "process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"fasti-bpm","version":"1.3.2","node":{}},
-#  "message":"Starting CamundaBpmRun v1.3.2 using Java 21 ...","ecs":{"version":"8.11"}}
+#  "process":{"pid":1,"thread":{"name":"main"}},"service":{"name":"fasti-bpm","version":"1.3.3","node":{}},
+#  "message":"Starting CamundaBpmRun v1.3.3 using Java 21 ...","ecs":{"version":"8.11"}}
 ```
 
 The service name is `fasti-bpm` unless `SPRING_APPLICATION_NAME` is set. Stack traces are part
@@ -362,7 +362,7 @@ The metrics are **not public**. Pick one of two ways:
    docker run -d --name fasti -p 8080:8080 \
      -e FASTI_METRICS_PROMETHEUS_ENABLED=true \
      -e FASTI_METRICS_PROMETHEUS_TOKEN_FILE=/run/secrets/metrics-token \
-     -v "$PWD/metrics-token:/run/secrets/metrics-token:ro" ... fastidev/fasti-bpm:1.3.2
+     -v "$PWD/metrics-token:/run/secrets/metrics-token:ro" ... fastidev/fasti-bpm:1.3.3
    curl -s -H "Authorization: Bearer $(cat metrics-token)" http://localhost:8080/actuator/prometheus | head
    ```
 
@@ -398,7 +398,7 @@ and a configured token is required on the endpoint.
 docker run -d --name fasti -p 8080:8080 \
   -e FASTI_TRACING_ENABLED=true \
   -e OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \
-  ... fastidev/fasti-bpm:1.3.2
+  ... fastidev/fasti-bpm:1.3.3
 ```
 
 Each HTTP request becomes a trace; the engine commands it runs (for example a process

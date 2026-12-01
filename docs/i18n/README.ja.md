@@ -24,7 +24,7 @@ Container Registry（`ghcr.io/fasti-bpm/fasti-bpm`）で公開しています。
 ```bash
 docker run -d --name fasti -p 127.0.0.1:8080:8080 \
   -e FASTI_ADMIN_USER=admin -e FASTI_ADMIN_PASSWORD='change-me' \
-  fastidev/fasti-bpm:1.3.2
+  fastidev/fasti-bpm:1.3.3
 ```
 
 <http://localhost:8080/fasti/> を開いてサインインしてください。`DB_URL` を指定しない場合、イメージは
@@ -66,10 +66,10 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   [docs/install-docker.ja.md](../install-docker.ja.md)、すべての変数は
   [distro/docker/README.md](../../distro/docker/README.md#environment-variables) を参照してください。
 - <a id="without-docker-tomcat-bundle-download-from-fastidev"></a>**Tomcat バンドル**（Docker を使わない場合）：<https://fasti.dev/download>。ビルド済みの Tomcat 1.3.1 バンドル：
-  - [fasti-bpm-tomcat-1.3.2.zip](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip)（[SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.zip.sha256)）
-  - [fasti-bpm-tomcat-1.3.2.tar.gz](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz)（[SHA-256](https://assets.fasti.dev/releases/1.3.2/fasti-bpm-tomcat-1.3.2.tar.gz.sha256)）
+  - [fasti-bpm-tomcat-1.3.3.zip](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.zip.sha256)）
+  - [fasti-bpm-tomcat-1.3.3.tar.gz](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz)（[SHA-256](https://assets.fasti.dev/releases/1.3.3/fasti-bpm-tomcat-1.3.3.tar.gz.sha256)）
 
-  展開する前にチェックサムを検証してください。例：`sha256sum -c fasti-bpm-tomcat-1.3.2.zip.sha256`。
+  展開する前にチェックサムを検証してください。例：`sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`。
   起動前にバンドル内の `README.txt` を読んでください。
 - **組み込み**（Spring Boot またはその他の Java アプリケーション）：新しい Maven 座標
   （`dev.fasti.platform:fasti-*`）、同じ `org.camunda.bpm.*` パッケージ。

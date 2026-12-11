@@ -139,7 +139,7 @@ jobs:
           # the licence header check compares with the 7.24.0 tag
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # keep in line with version.nodejs.frontend.next in webapps/pom.xml
           node-version: '24.22.3'
@@ -164,7 +164,7 @@ jobs:
       - uses: ./.github/actions/setup-maven
         with:
           java-version: '21'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
           cache: npm

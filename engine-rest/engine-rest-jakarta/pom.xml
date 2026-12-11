@@ -504,7 +504,7 @@
       </activation>
 
       <properties>
-        <version.netty>4.2.21.Final</version.netty>
+        <version.netty>4.2.22.Final</version.netty>
         <version.undertow>2.3.27.Final</version.undertow>
       </properties>
 

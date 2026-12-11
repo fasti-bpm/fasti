@@ -24,7 +24,7 @@
     <version.spring.framework6>6.2.19</version.spring.framework6>
     <!-- Spring 7 / Spring Boot 4 line (Jakarta EE 11, Servlet 6.1): Spring Boot starter and Camunda Run -->
     <version.spring.framework7>7.0.10</version.spring.framework7>
-    <version.spring-boot>4.1.2</version.spring-boot>
+    <version.spring-boot>4.2.0</version.spring-boot>
     <!-- Surefire/Failsafe for the Spring Boot 4 modules: JUnit Platform 6 needs 3.x (same version as Spring Boot manages) -->
     <plugin.version.surefire-boot>3.5.6</plugin.version.surefire-boot>
     <!-- last Spring Boot 3 BOM; only used for dependency management of fasti-bpm-assert (Spring 5 / javax line) -->
@@ -53,7 +53,7 @@
     <version.xml.jaxb-impl>2.3.9</version.xml.jaxb-impl>
     <version.xml.jaxb-impl4>4.0.9</version.xml.jaxb-impl4>
     <version.jakarta.xml.bind-api>4.0.5</version.jakarta.xml.bind-api>
-    <version.httpclient5>5.6.5</version.httpclient5>
+    <version.httpclient5>5.6.6</version.httpclient5>
     <version.httpcore5>5.4.4</version.httpcore5>
     <!-- Model Context Protocol Java SDK (MIT): MCP server of the Spring Boot starter and Run.
       2.1.x rather than 2.2.0, which pulls a release candidate of reactor-core -->
@@ -79,8 +79,8 @@
     <version.wildfly26>26.0.1.Final</version.wildfly26>
     <version.wildfly26.core>18.0.4.Final</version.wildfly26.core>
 
-    <version.tomcat9>9.0.124</version.tomcat9>
-    <version.tomcat>10.1.62</version.tomcat>
+    <version.tomcat9>9.0.125</version.tomcat9>
+    <version.tomcat>10.1.63</version.tomcat>
 
     <version.arquillian>1.1.10.Final</version.arquillian>
     <version.shrinkwrap.resolvers>2.2.7</version.shrinkwrap.resolvers>

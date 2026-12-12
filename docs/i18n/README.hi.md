@@ -73,7 +73,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   एक्सट्रैक्ट करने से पहले चेकसम सत्यापित करें, उदाहरण के लिए `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   और शुरू करने से पहले बंडल में `README.txt` पढ़ें।
 - **एम्बेडेड**, Spring Boot या किसी अन्य Java एप्लिकेशन में: नए Maven निर्देशांक
-  (`dev.fasti.platform:fasti-*`), वही `org.camunda.bpm.*` पैकेज;
+  (`1.3.3` से Maven Central पर; groupId `dev.fasti.platform` के अंतर्गत, उदाहरण के लिए
+  `dev.fasti.platform:fasti-bom` और
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), वही `org.camunda.bpm.*` पैकेज;
   [docs/embedding.hi.md](../embedding.hi.md) देखें।
 
 <a id="moving-from-camunda-7"></a>
@@ -129,7 +131,8 @@ workload endpoint, वैकल्पिक डेटाबेस इंडे�
 और तेज़ वेब इंटरफ़ेस। `1.1.0` में जारी: Helm chart और Kubernetes manifests, Prometheus metrics,
 OpenTelemetry tracing, structured JSON logs, अनुपस्थिति में substitute, approvals के लिए four-eyes
 control, immutable audit trail, AI assistants के लिए MCP server, और नए इंटरफ़ेस में केस (CMMN)।
-`1.x` में आगे: Maven आर्टिफ़ैक्ट को Maven Central पर प्रकाशित करना, मूल भाषियों
+Maven आर्टिफ़ैक्ट `1.3.3` से Maven Central पर उपलब्ध हैं।
+`1.x` में आगे: मूल भाषियों
 द्वारा अनुवादों की समीक्षा, और AngularJS एप्लिकेशन को हटाना। Camunda 7 CE के अंत से 2027 के
 लक्ष्यों तक की टाइमलाइन:
 <https://fasti.dev/#timeline>।

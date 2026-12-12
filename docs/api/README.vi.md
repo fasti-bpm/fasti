@@ -251,12 +251,9 @@ Client Java và JavaScript dưới đây thay cho worker bằng `curl` ở trên
 hãy bắt đầu một instance mới và hoàn thành task "Approve order" của nó trước, để có external
 task đang chờ ở topic `charge-card`.
 
-<!-- update with the Maven Central version at release -->
 Artifact `dev.fasti.platform:fasti-external-task-client` (thay cho
 `org.camunda.bpm:camunda-external-task-client`; package `org.camunda.bpm.client` giữ nguyên).
-Chưa có trên Maven Central: hãy build từ mã nguồn
-(`./mvnw -pl clients/java/client -am install -DskipTests`) và đặt `fasti.version` là
-`1.3.3`.
+Có trên Maven Central từ `1.3.3`; đặt `fasti.version` là `1.3.3` hoặc mới hơn.
 
 ```xml
 <dependency>

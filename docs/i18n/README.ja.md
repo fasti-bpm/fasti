@@ -72,7 +72,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   展開する前にチェックサムを検証してください。例：`sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`。
   起動前にバンドル内の `README.txt` を読んでください。
 - **組み込み**（Spring Boot またはその他の Java アプリケーション）：新しい Maven 座標
-  （`dev.fasti.platform:fasti-*`）、同じ `org.camunda.bpm.*` パッケージ。
+  （`1.3.3` 以降は Maven Central で公開。groupId は `dev.fasti.platform` 配下で、例：
+  `dev.fasti.platform:fasti-bom`、
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`）、同じ `org.camunda.bpm.*` パッケージ。
   [docs/embedding.ja.md](../embedding.ja.md) を参照してください。
 
 <a id="moving-from-camunda-7"></a>
@@ -118,8 +120,8 @@ Camunda 7 を引き継ぐ優れたプロジェクトはいくつもあります�
 監査証跡のチューニング、Web UI の高速化。`1.1.0` でリリースしたもの：
 Helm チャートと Kubernetes マニフェスト、Prometheus メトリクス、OpenTelemetry トレーシング、構造化 JSON
 ログ、不在時の代理者設定、承認に対する四眼原則（フォーアイズ）による統制、改ざん不能な監査証跡、
-AI アシスタント向けの MCP サーバー、新しいインターフェースでのケース（CMMN）対応。`1.x` で次に
-予定しているもの：Maven アーティファクトの Maven Central での公開、ネイティブ
+AI アシスタント向けの MCP サーバー、新しいインターフェースでのケース（CMMN）対応。Maven アーティファクトは `1.3.3` 以降
+Maven Central で公開されています。`1.x` で次に予定しているもの：ネイティブ
 スピーカーによる翻訳のレビュー、AngularJS アプリケーションの廃止。Camunda 7 CE の終了から
 2027年の目標までのタイムライン：<https://fasti.dev/#timeline>。
 

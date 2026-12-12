@@ -67,8 +67,9 @@ WildFly bleiben ebenfalls unverändert. Aus Maven-Sicht ändern sich nur die Abh
 - **version:** die Version von Fasti BPM Platform (siehe [Versionierung](#versioning)) anstelle von
   `7.24.0`.
 
-Bisher wurde noch kein Release dieser Artefakte auf Maven Central veröffentlicht. Erstellen Sie sie bis dahin
-aus dem Quellcode und stellen Sie die Artefakte im Maven-Repository bereit, das Ihr Projekt verwendet.
+Releases werden ab `1.3.3` auf Maven Central veröffentlicht; `1.3.0` bis `1.3.2` und ältere
+Versionen sind dort nicht verfügbar. Erstellen Sie diese Versionen aus dem Quellcode und stellen
+Sie die Artefakte im Maven-Repository bereit, das Ihr Projekt verwendet.
 
 Verwalten Sie die Versionen mit der BOM:
 
@@ -78,7 +79,7 @@ Verwalten Sie die Versionen mit der BOM:
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

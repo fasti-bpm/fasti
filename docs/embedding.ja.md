@@ -67,8 +67,9 @@ BPMN/DMN の名前空間、データベーススキーマ、WildFly のモジュ
 - **version:** `7.24.0` の代わりに Fasti BPM Platform のバージョンを使用します
   （[バージョニング](#versioning) を参照）。
 
-これらのアーティファクトのリリースは、まだ Maven Central に公開されていません。それまではソースから
-ビルドし、プロジェクトで使用する Maven リポジトリからアーティファクトを利用できるようにしてください。
+リリースは `1.3.3` 以降 Maven Central に公開されています。`1.3.0`～`1.3.2` およびそれ以前の
+バージョンは公開されていません。それらのバージョンはソースからビルドし、プロジェクトで使用する
+Maven リポジトリからアーティファクトを利用できるようにしてください。
 
 BOM でバージョンを管理します。
 
@@ -78,7 +79,7 @@ BOM でバージョンを管理します。
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

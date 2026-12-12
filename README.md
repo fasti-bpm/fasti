@@ -136,7 +136,9 @@ with security fixes.
   Verify the checksum before extracting, for example `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   and read `README.txt` in the bundle before starting it.
 - **Embedded** in Spring Boot or another Java application: new Maven coordinates
-  (`dev.fasti.platform:fasti-*`), the same `org.camunda.bpm.*` packages; see
+  (on Maven Central since `1.3.3`; groupIds under `dev.fasti.platform`, for example
+  `dev.fasti.platform:fasti-bom` and
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), the same `org.camunda.bpm.*` packages; see
   [docs/embedding.md](docs/embedding.md).
 
 <a id="moving-from-camunda-7"></a>
@@ -222,7 +224,7 @@ endpoint for task counts, optional database indexes, a startup performance advis
 tuning and a faster web UI. Released in `1.1.0`: a Helm chart and Kubernetes manifests, Prometheus
 metrics, OpenTelemetry tracing, structured JSON logs, a substitute during absence, four-eyes control
 for approvals, a tamper-evident (hash-chained) audit trail, an MCP server for AI assistants, and cases (CMMN) in the
-new interface. Next in `1.x`: publishing the Maven artifacts on Maven Central,
+new interface. The Maven artifacts are on Maven Central since `1.3.3`. Next in `1.x`:
 a native-speaker review of the translations, and retiring the AngularJS applications. The timeline,
 from the end of Camunda 7 CE to the goals for 2027: <https://fasti.dev/#timeline>.
 

@@ -69,7 +69,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 
   解压前请验证校验和，例如执行 `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`。启动前请阅读
   捆绑包中的 `README.txt`。
-- **嵌入式**，用于 Spring Boot 或其他 Java 应用：新的 Maven 坐标（`dev.fasti.platform:fasti-*`），
+- **嵌入式**，用于 Spring Boot 或其他 Java 应用：新的 Maven 坐标（自 `1.3.3` 起已发布到 Maven Central；groupId 位于 `dev.fasti.platform` 之下，例如
+  `dev.fasti.platform:fasti-bom` 和
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`），
   相同的 `org.camunda.bpm.*` 包；参见 [docs/embedding.zh-CN.md](../embedding.zh-CN.md)。
 
 <a id="moving-from-camunda-7"></a>
@@ -110,8 +112,8 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
 这是一份计划，而不是对日期的承诺。已随 `1.2.0` 发布的内容（性能改进）：工作量统计接口、可选的数据库
 索引、启动时的性能诊断、审计轨迹调优，以及更快的 Web 界面。已随 `1.1.0` 发布的内容：Helm chart 和
 Kubernetes 清单、Prometheus 指标、OpenTelemetry 链路追踪、结构化 JSON 日志、缺勤期间的代理人、审批的
-四眼原则控制、不可篡改的审计轨迹、面向 AI 助手的 MCP 服务器，以及新界面中的案例 (CMMN)。`1.x` 的后续
-计划：将 Maven 构件发布到 Maven Central、由母语者审校译文，以及停用 AngularJS 应用。从
+四眼原则控制、不可篡改的审计轨迹、面向 AI 助手的 MCP 服务器，以及新界面中的案例 (CMMN)。Maven 构件自 `1.3.3` 起
+已发布到 Maven Central。`1.x` 的后续计划：由母语者审校译文，以及停用 AngularJS 应用。从
 Camunda 7 CE 终止到 2027 年目标的时间线：
 <https://fasti.dev/#timeline>。
 

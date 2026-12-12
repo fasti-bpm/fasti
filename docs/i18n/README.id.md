@@ -73,7 +73,9 @@ Panduan lengkap, termasuk dengan database Anda sendiri: <https://fasti.dev/insta
   Verifikasi checksum sebelum mengekstrak, misalnya `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   dan baca `README.txt` dalam paket sebelum menjalankannya.
 - **Tertanam** di Spring Boot atau aplikasi Java lainnya: koordinat Maven baru
-  (`dev.fasti.platform:fasti-*`), package `org.camunda.bpm.*` yang sama; lihat
+  (di Maven Central sejak `1.3.3`; groupId di bawah `dev.fasti.platform`, misalnya
+  `dev.fasti.platform:fasti-bom` dan
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), package `org.camunda.bpm.*` yang sama; lihat
   [docs/embedding.id.md](../embedding.id.md).
 
 <a id="moving-from-camunda-7"></a>
@@ -130,7 +132,7 @@ beban kerja, indeks basis data opsional, saran kinerja saat startup, penyetelan 
 antarmuka web yang lebih cepat. Dirilis di `1.1.0`: Helm chart dan manifest Kubernetes, metrik
 Prometheus, tracing OpenTelemetry, log JSON terstruktur, pengganti selama berhalangan, kontrol empat
 mata untuk persetujuan, jejak audit yang tidak dapat diubah, server MCP untuk asisten AI, serta
-kasus (CMMN) di antarmuka baru. Berikutnya di `1.x`: penerbitan artefak Maven di Maven Central,
+kasus (CMMN) di antarmuka baru. Artefak Maven tersedia di Maven Central sejak `1.3.3`. Berikutnya di `1.x`:
 peninjauan terjemahan oleh penutur asli, dan penghentian aplikasi AngularJS.
 Lini masa, dari berakhirnya Camunda 7 CE hingga sasaran 2027: <https://fasti.dev/#timeline>.
 

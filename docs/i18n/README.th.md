@@ -73,7 +73,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   ตรวจสอบค่าเช็กซัมก่อนแตกไฟล์ ตัวอย่างเช่น `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`
   และอ่าน `README.txt` ในชุดก่อนเริ่มใช้งาน
 - **แบบฝัง** ใน Spring Boot หรือแอปพลิเคชัน Java อื่น: พิกัด Maven ใหม่
-  (`dev.fasti.platform:fasti-*`) แพ็กเกจ `org.camunda.bpm.*` ชุดเดิม ดู
+  (อยู่บน Maven Central ตั้งแต่ `1.3.3`; groupId อยู่ภายใต้ `dev.fasti.platform` เช่น
+  `dev.fasti.platform:fasti-bom` และ
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`) แพ็กเกจ `org.camunda.bpm.*` ชุดเดิม ดู
   [docs/embedding.th.md](../embedding.th.md)
 
 <a id="moving-from-camunda-7"></a>
@@ -119,8 +121,8 @@ external task worker ต้องส่งข้อมูลรับรอง�
 และอินเทอร์เฟซเว็บที่เร็วขึ้น เผยแพร่แล้วใน `1.1.0`: Helm chart และ manifest ของ Kubernetes,
 metrics ของ Prometheus, tracing ของ OpenTelemetry, log แบบมีโครงสร้างในรูปแบบ JSON,
 ผู้ปฏิบัติงานแทนระหว่างที่ไม่อยู่, การควบคุมแบบ four-eyes สำหรับการอนุมัติ, audit trail ที่แก้ไขไม่ได้,
-MCP server สำหรับผู้ช่วย AI และเคส (CMMN) ในอินเทอร์เฟซใหม่ ลำดับถัดไปใน `1.x`: การเผยแพร่อาร์ติแฟกต์
-Maven บน Maven Central, การตรวจทานคำแปลโดยเจ้าของภาษา และการเลิกใช้แอปพลิเคชัน
+MCP server สำหรับผู้ช่วย AI และเคส (CMMN) ในอินเทอร์เฟซใหม่ อาร์ติแฟกต์ Maven อยู่บน Maven Central ตั้งแต่ `1.3.3`
+ลำดับถัดไปใน `1.x`: การตรวจทานคำแปลโดยเจ้าของภาษา และการเลิกใช้แอปพลิเคชัน
 AngularJS ไทม์ไลน์ตั้งแต่การสิ้นสุดของ Camunda 7 CE ไปจนถึงเป้าหมายปี 2027:
 <https://fasti.dev/#timeline>
 

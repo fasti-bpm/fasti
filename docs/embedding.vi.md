@@ -62,10 +62,10 @@ nguyên. Về mặt Maven, chỉ phần khai báo dependency thay đổi (đư�
 - **version:** phiên bản của Fasti BPM Platform (xem [Phiên bản](#versioning)), không còn là
   `7.24.0`.
 
-Chưa có bản phát hành nào của các artifact này trên Maven Central; bản build đã được chuẩn bị
-sẵn cho việc đó (xem [Publishing to Maven Central](publishing-maven-central.md), tiếng Anh) và
-phiên bản đầu tiên được phát hành sẽ được ghi trong changelog. Cho tới khi có, hãy build từ mã
-nguồn và đưa artifact vào kho Maven mà dự án của bạn sử dụng.
+Các bản phát hành có trên Maven Central từ `1.3.3`; `1.3.0` đến `1.3.2` và các bản trước đó không
+có ở đó. Với các bản ấy, hãy build từ mã nguồn và đưa artifact vào kho Maven mà dự án của bạn sử
+dụng. Cách phát hành được mô tả trong
+[Publishing to Maven Central](publishing-maven-central.md) (tiếng Anh).
 
 Nên quản lý phiên bản bằng BOM:
 
@@ -75,7 +75,7 @@ Nên quản lý phiên bản bằng BOM:
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

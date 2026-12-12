@@ -67,8 +67,9 @@ WildFly ก็ไม่เปลี่ยนแปลงเช่นกัน �
 - **version:** ใช้เวอร์ชันของ Fasti BPM Platform (ดู[การกำหนดเวอร์ชัน](#versioning)) แทน
   `7.24.0`
 
-ยังไม่มีการเผยแพร่อาร์ติแฟกต์เหล่านี้รุ่นใดไปยัง Maven Central ระหว่างนี้ ให้บิลด์
-จากซอร์สโค้ดและนำอาร์ติแฟกต์ไปไว้ในที่เก็บ Maven ที่โครงการของคุณใช้
+รีลีสเผยแพร่บน Maven Central ตั้งแต่ `1.3.3` เป็นต้นไป ส่วน `1.3.0` ถึง `1.3.2` และรุ่นก่อนหน้า
+ไม่มีบน Maven Central สำหรับรุ่นเหล่านั้น ให้บิลด์จากซอร์สโค้ด
+และนำอาร์ติแฟกต์ไปไว้ในที่เก็บ Maven ที่โครงการของคุณใช้
 
 จัดการเวอร์ชันด้วย BOM:
 
@@ -78,7 +79,7 @@ WildFly ก็ไม่เปลี่ยนแปลงเช่นกัน �
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

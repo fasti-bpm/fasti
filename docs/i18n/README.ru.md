@@ -74,7 +74,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   Перед распаковкой проверьте контрольную сумму, например командой `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   а перед запуском прочитайте `README.txt` в дистрибутиве.
 - **Встраивание** в Spring Boot или другое Java-приложение: новые координаты Maven
-  (`dev.fasti.platform:fasti-*`), те же пакеты `org.camunda.bpm.*`; см.
+  (в Maven Central начиная с `1.3.3`; groupId в пространстве `dev.fasti.platform`, например
+  `dev.fasti.platform:fasti-bom` и
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), те же пакеты `org.camunda.bpm.*`; см.
   [docs/embedding.ru.md](../embedding.ru.md).
 
 <a id="moving-from-camunda-7"></a>
@@ -131,8 +133,8 @@ bearer-токен.
 при запуске, настройка журнала аудита и более быстрый веб-интерфейс. Выпущено в `1.1.0`: Helm chart
 и манифесты Kubernetes, метрики Prometheus, трассировка OpenTelemetry, структурированные логи в
 формате JSON, замещение на время отсутствия, принцип «четырёх глаз» для согласований, неизменяемый
-журнал аудита, MCP-сервер для ИИ-ассистентов и кейсы (CMMN) в новом интерфейсе. Далее в `1.x`:
-публикация артефактов Maven в Maven Central, вычитка переводов носителями языка и
+журнал аудита, MCP-сервер для ИИ-ассистентов и кейсы (CMMN) в новом интерфейсе. Артефакты Maven
+доступны в Maven Central начиная с `1.3.3`. Далее в `1.x`: вычитка переводов носителями языка и
 вывод из эксплуатации приложений на AngularJS. Хронология — от завершения Camunda 7 CE до целей на
 2027 год: <https://fasti.dev/#timeline>.
 

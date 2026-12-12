@@ -254,12 +254,9 @@ The Java and JavaScript clients below replace the `curl` worker above. To see th
 a new instance and complete its "Approve order" task first, so that an external task waits on the
 topic `charge-card`.
 
-<!-- update with the Maven Central version at release -->
 Artifact `dev.fasti.platform:fasti-external-task-client` (instead of
 `org.camunda.bpm:camunda-external-task-client`; the package `org.camunda.bpm.client` is
-unchanged). It is not on Maven Central yet: build it from source
-(`./mvnw -pl clients/java/client -am install -DskipTests`) and set `fasti.version` to
-`1.3.3`.
+unchanged). It is on Maven Central since `1.3.3`; set `fasti.version` to `1.3.3` or later.
 
 ```xml
 <dependency>

@@ -67,8 +67,9 @@ WildFly의 모듈 이름도 변경되지 않습니다. Maven에서는 의존성 
 - **version:** `7.24.0` 대신 Fasti BPM Platform 버전([버전 관리](#versioning) 참조)을
   사용합니다.
 
-이 아티팩트의 릴리스는 아직 Maven Central에 게시되지 않았습니다. 그때까지는 소스에서
-빌드하여 프로젝트에서 사용하는 Maven 저장소에서 아티팩트를 사용할 수 있도록 하세요.
+릴리스는 `1.3.3`부터 Maven Central에 게시됩니다. `1.3.0`~`1.3.2` 및 그 이전 버전은 게시되어
+있지 않습니다. 해당 버전은 소스에서 빌드하여 프로젝트에서 사용하는 Maven 저장소에서 아티팩트를
+사용할 수 있도록 하세요.
 
 BOM으로 버전을 관리하세요.
 
@@ -78,7 +79,7 @@ BOM으로 버전을 관리하세요.
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

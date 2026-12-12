@@ -66,8 +66,8 @@ WildFly 上的模块名称也保持不变。对于 Maven 而言，只需更改�
 - **version：**使用 Fasti BPM Platform 的版本（参见[版本规则](#versioning)），替代
   `7.24.0`。
 
-这些构件尚未向 Maven Central 发布任何版本。在发布之前，请从
-源代码构建，并将构件放入项目使用的 Maven 仓库。
+自 `1.3.3` 起，发行版发布到 Maven Central；`1.3.0` 至 `1.3.2` 及更早的版本不在其中。
+对于这些版本，请从源代码构建，并将构件放入项目使用的 Maven 仓库。
 
 使用 BOM 管理版本：
 
@@ -77,7 +77,7 @@ WildFly 上的模块名称也保持不变。对于 Maven 而言，只需更改�
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

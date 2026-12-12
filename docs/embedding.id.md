@@ -67,8 +67,9 @@ berubah (path aplikasi web berubah secara terpisah, lihat
 - **version:** versi Fasti BPM Platform (lihat [Penomoran versi](#versioning)) menggantikan
   `7.24.0`.
 
-Belum ada rilis artefak ini yang dipublikasikan ke Maven Central. Untuk sementara, bangun
-dari kode sumber dan sediakan artefak di repositori Maven yang digunakan proyek Anda.
+Rilis dipublikasikan ke Maven Central mulai `1.3.3`; `1.3.0` hingga `1.3.2` dan versi sebelumnya
+tidak tersedia di sana. Untuk versi tersebut, bangun dari kode sumber dan sediakan artefak di
+repositori Maven yang digunakan proyek Anda.
 
 Kelola versi dengan BOM:
 
@@ -78,7 +79,7 @@ Kelola versi dengan BOM:
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

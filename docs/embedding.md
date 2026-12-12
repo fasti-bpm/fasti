@@ -65,10 +65,10 @@ change (the web application path changes separately, see
 - **version:** the version of Fasti BPM Platform (see [Versioning](#versioning)) instead of
   `7.24.0`.
 
-No release of these artifacts has been published to Maven Central yet; the build is prepared
-for it (see [Publishing to Maven Central](publishing-maven-central.md)) and the first
-published version will be announced in the changelog. Until then, build from source and make
-the artifacts available in the Maven repository your project uses.
+Releases are published to Maven Central starting with `1.3.3`; `1.3.0` to `1.3.2` and earlier
+versions are not there. For those versions, build from source and make the artifacts available
+in the Maven repository your project uses. How releases are published is described in
+[Publishing to Maven Central](publishing-maven-central.md).
 
 Manage the versions with the BOM:
 
@@ -78,7 +78,7 @@ Manage the versions with the BOM:
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

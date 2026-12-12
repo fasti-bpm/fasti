@@ -126,7 +126,9 @@ vá bảo mật.
   Kiểm tra checksum trước khi giải nén, ví dụ `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`,
   và đọc `README.txt` trong gói trước khi chạy.
 - **Nhúng** vào Spring Boot hoặc một ứng dụng Java khác: tọa độ Maven mới
-  (`dev.fasti.platform:fasti-*`), vẫn các package `org.camunda.bpm.*`; xem
+  (có trên Maven Central từ `1.3.3`; các groupId nằm dưới `dev.fasti.platform`, ví dụ
+  `dev.fasti.platform:fasti-bom` và
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), vẫn các package `org.camunda.bpm.*`; xem
   [docs/embedding.vi.md](../embedding.vi.md).
 
 <a id="moving-from-camunda-7"></a>
@@ -211,8 +213,8 @@ endpoint đếm khối lượng công việc, các chỉ mục cơ sở dữ li�
 động, tinh chỉnh nhật ký kiểm toán và giao diện web nhanh hơn. Đã phát hành trong `1.1.0`: Helm
 chart và manifest Kubernetes, metrics cho Prometheus, tracing bằng OpenTelemetry, log có cấu trúc
 dạng JSON, người thay thế khi vắng mặt, nguyên tắc bốn mắt khi phê duyệt, nhật ký kiểm toán không
-thể sửa đổi, MCP server cho trợ lý AI, và hồ sơ (CMMN) trong giao diện mới. Tiếp theo trong `1.x`:
-phát hành artifact Maven lên Maven Central, người bản ngữ rà soát các bản dịch,
+thể sửa đổi, MCP server cho trợ lý AI, và hồ sơ (CMMN) trong giao diện mới. Các artifact Maven
+có trên Maven Central từ `1.3.3`. Tiếp theo trong `1.x`: người bản ngữ rà soát các bản dịch,
 và ngừng dùng các ứng dụng AngularJS. Dòng thời gian, từ khi Camunda 7 CE kết thúc tới các mục tiêu
 năm 2027: <https://fasti.dev/#timeline>.
 

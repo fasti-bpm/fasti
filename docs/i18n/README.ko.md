@@ -72,7 +72,9 @@ curl -u admin:'change-me' http://localhost:8080/engine-rest/task
   압축을 풀기 전에 체크섬을 확인하세요. 예: `sha256sum -c fasti-bpm-tomcat-1.3.3.zip.sha256`.
   시작하기 전에 번들에 포함된 `README.txt`를 읽으세요.
 - **임베디드**(Spring Boot 또는 다른 Java 애플리케이션에 내장): 새로운 Maven 좌표
-  (`dev.fasti.platform:fasti-*`), 동일한 `org.camunda.bpm.*` 패키지.
+  (`1.3.3`부터 Maven Central에 게시됨. groupId는 `dev.fasti.platform` 하위이며, 예:
+  `dev.fasti.platform:fasti-bom`,
+  `dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`), 동일한 `org.camunda.bpm.*` 패키지.
   [docs/embedding.ko.md](../embedding.ko.md)를 참조하세요.
 
 <a id="moving-from-camunda-7"></a>
@@ -116,7 +118,8 @@ Camunda 7을 이어 가는 좋은 프로젝트가 여럿 있습니다. Fasti는 
 엔드포인트, 선택적 데이터베이스 인덱스, 시작 시 성능 진단, 감사 추적 튜닝, 더 빠른 웹 UI. `1.1.0`에서
 릴리스된 항목: Helm 차트와 Kubernetes 매니페스트, Prometheus 메트릭, OpenTelemetry 트레이싱, 구조화된
 JSON 로그, 부재 중 대리인 지정, 승인에 대한 4-eyes 통제, 변경 불가능한 감사 추적, AI 어시스턴트용 MCP
-서버, 새로운 인터페이스의 케이스(CMMN) 지원. `1.x`의 다음 항목: Maven 아티팩트의 Maven Central 게시,
+서버, 새로운 인터페이스의 케이스(CMMN) 지원. Maven 아티팩트는 `1.3.3`부터
+Maven Central에 게시되어 있습니다. `1.x`의 다음 항목:
 원어민의 번역 검토, AngularJS 애플리케이션 폐기. Camunda 7 CE 종료부터 2027년 목표까지의
 타임라인: <https://fasti.dev/#timeline>.
 

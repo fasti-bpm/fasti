@@ -67,8 +67,9 @@ changent (le chemin des applications web change séparément, voir
 - **version :** la version de Fasti BPM Platform (voir [Gestion des versions](#versioning)) à la place de
   `7.24.0`.
 
-Aucune version de ces artefacts n’a encore été publiée sur Maven Central. En attendant, compilez
-à partir des sources et mettez les artefacts à disposition dans le dépôt Maven utilisé par votre projet.
+Les versions sont publiées sur Maven Central à partir de `1.3.3` ; `1.3.0` à `1.3.2` et les
+versions antérieures n’y figurent pas. Pour ces versions, compilez à partir des sources et mettez
+les artefacts à disposition dans le dépôt Maven utilisé par votre projet.
 
 Gérez les versions avec la BOM :
 
@@ -78,7 +79,7 @@ Gérez les versions avec la BOM :
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

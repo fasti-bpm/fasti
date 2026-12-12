@@ -67,8 +67,9 @@ WildFly также не меняются. С точки зрения Maven ме�
 - **version:** версия Fasti BPM Platform (см. [Версионирование](#versioning)) вместо
   `7.24.0`.
 
-Ни один выпуск этих артефактов пока не опубликован в Maven Central. До публикации собирайте их
-из исходного кода и размещайте в репозитории Maven, который использует ваш проект.
+Выпуски публикуются в Maven Central начиная с `1.3.3`; версий `1.3.0`–`1.3.2` и более ранних там
+нет. Такие версии собирайте из исходного кода и размещайте в репозитории Maven, который
+использует ваш проект.
 
 Управляйте версиями с помощью BOM:
 
@@ -78,7 +79,7 @@ WildFly также не меняются. С точки зрения Maven ме�
     <dependency>
       <groupId>dev.fasti.platform</groupId>
       <artifactId>fasti-bom</artifactId>
-      <version>${fasti.version}</version>
+      <version>1.3.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

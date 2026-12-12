@@ -48,9 +48,14 @@ démarrer sur un schéma antérieur et indique les scripts à exécuter.
    [Fonctionnement mixte](#mixed-operation-with-camunda-7-nodes)).
 
 Starter Spring Boot / Tomcat / WildFly : remplacez les artefacts `org.camunda.bpm:camunda-*` par
-les artefacts `dev.fasti.platform:fasti-*` correspondants et conservez `camunda.bpm.*`, `bpm-platform.xml` et
+les artefacts `fasti-*` correspondants et conservez `camunda.bpm.*`, `bpm-platform.xml` et
 les packages `org.camunda.bpm.*`. Ne conservez pas les deux JAR du moteur dans le classpath ; Fasti refuse alors de démarrer (pour les limites de cette vérification, voir « Vérification au démarrage » dans le
 [embedding.fr.md](embedding.fr.md#startup-check)).
+
+Les groupIds se trouvent sous `dev.fasti.platform`, par exemple
+`dev.fasti.platform:fasti-bom` et
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`.
+Les artefacts sont sur Maven Central à partir de `1.3.3` ; la correspondance est décrite dans [embedding.fr.md](embedding.fr.md).
 
 > **Starter Spring Boot :** Fasti fonctionne sur **Spring Boot 4.1** et nécessite **Java 17 ou une version ultérieure**.
 > Les applications utilisant le starter Camunda 7.24 (Spring Boot 3.5) doivent passer à Spring Boot 4.1 et

@@ -48,9 +48,14 @@ memulai pada skema lama dan menyebutkan skrip yang perlu dijalankan.
    [Operasi gabungan](#mixed-operation-with-camunda-7-nodes)).
 
 Spring Boot starter / Tomcat / WildFly: ganti artefak `org.camunda.bpm:camunda-*` dengan
-artefak `dev.fasti.platform:fasti-*` yang sesuai dan pertahankan `camunda.bpm.*`, `bpm-platform.xml` serta
+artefak `fasti-*` yang sesuai dan pertahankan `camunda.bpm.*`, `bpm-platform.xml` serta
 paket `org.camunda.bpm.*`. Jangan menyimpan kedua JAR engine di classpath; jika demikian, Fasti menolak memulai (untuk batasan pemeriksaan ini, lihat "Pemeriksaan saat memulai" dalam
 [embedding.id.md](embedding.id.md#startup-check)).
+
+groupId berada di bawah `dev.fasti.platform`, misalnya
+`dev.fasti.platform:fasti-bom` dan
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`.
+Artefak tersedia di Maven Central mulai `1.3.3`; pemetaannya dijelaskan di [embedding.id.md](embedding.id.md).
 
 > **Spring Boot starter:** Fasti berjalan pada **Spring Boot 4.1** dan memerlukan **Java 17 atau yang lebih baru**.
 > Aplikasi yang menggunakan starter Camunda 7.24 (Spring Boot 3.5) harus beralih ke Spring Boot 4.1 dan

@@ -46,10 +46,15 @@ khởi động trên schema cũ với thông báo nêu rõ script cần chạy.
    (xem [Chạy lẫn](#chạy-lẫn-với-node-camunda-7)).
 
 Spring Boot starter / Tomcat / WildFly: thay các artifact `org.camunda.bpm:camunda-*` bằng
-`dev.fasti.platform:fasti-*` cùng chức năng, giữ nguyên cấu hình `camunda.bpm.*`, `bpm-platform.xml`
+`fasti-*` cùng chức năng, giữ nguyên cấu hình `camunda.bpm.*`, `bpm-platform.xml`
 và package `org.camunda.bpm.*`. Không để jar engine của Camunda và của Fasti cùng nằm trên
 classpath: Fasti dừng khởi động khi thấy cả hai (giới hạn của phép kiểm tra này: xem mục
 "Kiểm tra khi khởi động" trong [embedding.vi.md](embedding.vi.md#startup-check)).
+
+Các groupId nằm dưới `dev.fasti.platform`, ví dụ
+`dev.fasti.platform:fasti-bom` và
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`.
+Các artifact có trên Maven Central từ `1.3.3`; cách ánh xạ xem trong [embedding.vi.md](embedding.vi.md).
 
 > **Spring Boot starter:** Fasti chạy trên **Spring Boot 4.1** và cần **Java 17 trở lên**. Ứng
 > dụng đang dùng starter của Camunda 7.24 (Spring Boot 3.5) phải nâng lên Spring Boot 4.1 và

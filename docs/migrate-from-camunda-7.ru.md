@@ -48,9 +48,14 @@ WildFly), Fasti работает с **той же базой данных без
    [Совместная работа](#mixed-operation-with-camunda-7-nodes)).
 
 Стартер Spring Boot / Tomcat / WildFly: замените артефакты `org.camunda.bpm:camunda-*`
-соответствующими артефактами `dev.fasti.platform:fasti-*`, сохранив `camunda.bpm.*`, `bpm-platform.xml` и
+соответствующими артефактами `fasti-*`, сохранив `camunda.bpm.*`, `bpm-platform.xml` и
 пакеты `org.camunda.bpm.*`. Не оставляйте JAR-файлы обоих движков в classpath: в этом случае Fasti откажется запускаться (об ограничениях этой проверки см. раздел «Проверка при запуске» в
 [embedding.ru.md](embedding.ru.md#startup-check)).
+
+Идентификаторы groupId находятся в пространстве `dev.fasti.platform`, например
+`dev.fasti.platform:fasti-bom` и
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`.
+Артефакты доступны в Maven Central начиная с `1.3.3`; соответствие описано в [embedding.ru.md](embedding.ru.md).
 
 > **Стартер Spring Boot:** Fasti работает на **Spring Boot 4.1** и требует **Java 17 или новее**.
 > Приложения на стартере Camunda 7.24 (Spring Boot 3.5) должны перейти на Spring Boot 4.1 и

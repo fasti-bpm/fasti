@@ -48,9 +48,14 @@ Camunda 7.23 और उससे पुराने संस्करणों 
    [मिश्रित संचालन](#mixed-operation-with-camunda-7-nodes))।
 
 Spring Boot स्टार्टर / Tomcat / WildFly: `org.camunda.bpm:camunda-*` आर्टिफ़ैक्ट को
-उनके संबंधित `dev.fasti.platform:fasti-*` आर्टिफ़ैक्ट से बदलें और `camunda.bpm.*`, `bpm-platform.xml` तथा
+उनके संबंधित `fasti-*` आर्टिफ़ैक्ट से बदलें और `camunda.bpm.*`, `bpm-platform.xml` तथा
 `org.camunda.bpm.*` पैकेज बनाए रखें। क्लासपाथ पर दोनों इंजन jar न रखें; ऐसी स्थिति में Fasti शुरू होने से इनकार करता है (इस जाँच की सीमाओं के लिए
 [embedding.hi.md](embedding.hi.md#startup-check) में "स्टार्टअप जाँच" देखें)।
+
+groupId `dev.fasti.platform` के अंतर्गत हैं, उदाहरण के लिए
+`dev.fasti.platform:fasti-bom` और
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`।
+आर्टिफ़ैक्ट `1.3.3` से Maven Central पर उपलब्ध हैं; मैपिंग के लिए [embedding.hi.md](embedding.hi.md) देखें।
 
 > **Spring Boot स्टार्टर:** Fasti **Spring Boot 4.1** पर चलता है और इसके लिए **Java 17 या बाद का संस्करण** आवश्यक है।
 > Camunda 7.24 स्टार्टर (Spring Boot 3.5) पर चल रहे एप्लिकेशन को आर्टिफ़ैक्ट बदलते समय ही Spring Boot 4.1 और

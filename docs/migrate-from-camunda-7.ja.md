@@ -48,9 +48,14 @@ Camunda 7.23 以前のデータベースは、まず SQL スクリプトで 7.24
    [混在運用](#mixed-operation-with-camunda-7-nodes)を参照）。
 
 Spring Boot starter / Tomcat / WildFly：`org.camunda.bpm:camunda-*` アーティファクトを
-対応する `dev.fasti.platform:fasti-*` アーティファクトに置き換え、`camunda.bpm.*`、`bpm-platform.xml`、
+対応する `fasti-*` アーティファクトに置き換え、`camunda.bpm.*`、`bpm-platform.xml`、
 `org.camunda.bpm.*` パッケージは維持します。両方のエンジンの jar をクラスパスに残さないでください。両方が存在すると Fasti は起動を拒否します（このチェックの制限については、
 [embedding.ja.md](embedding.ja.md#startup-check) の「起動時のチェック」を参照）。
+
+groupId は `dev.fasti.platform` 配下にあります（例：
+`dev.fasti.platform:fasti-bom`、
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`）。
+アーティファクトは `1.3.3` 以降 Maven Central で公開されています。対応関係は [embedding.ja.md](embedding.ja.md) を参照してください。
 
 > **Spring Boot starter：** Fasti は **Spring Boot 4.1** 上で動作し、**Java 17 以降**が必要です。
 > Camunda 7.24 starter（Spring Boot 3.5）を使用するアプリケーションは、アーティファクトの切り替えと同時に Spring Boot 4.1 と

@@ -48,9 +48,14 @@ Camunda 7.23 及更早版本的数据库必须先使用 SQL 脚本升级到 7.24
    [混合运行](#mixed-operation-with-camunda-7-nodes)）。
 
 Spring Boot starter / Tomcat / WildFly：将 `org.camunda.bpm:camunda-*` 构件替换为
-对应的 `dev.fasti.platform:fasti-*` 构件，并保留 `camunda.bpm.*`、`bpm-platform.xml` 和
+对应的 `fasti-*` 构件，并保留 `camunda.bpm.*`、`bpm-platform.xml` 和
 `org.camunda.bpm.*` 包。不要在类路径中同时保留两个引擎的 jar，否则 Fasti 会拒绝启动（此项检查的局限性参见
 [embedding.zh-CN.md](embedding.zh-CN.md#startup-check) 中的“启动检查”）。
+
+groupId 位于 `dev.fasti.platform` 之下，例如
+`dev.fasti.platform:fasti-bom` 和
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`。
+构件自 `1.3.3` 起已发布到 Maven Central；对应关系参见 [embedding.zh-CN.md](embedding.zh-CN.md)。
 
 > **Spring Boot starter：** Fasti 运行于 **Spring Boot 4.1**，需要 **Java 17 或更高版本**。
 > 使用 Camunda 7.24 starter（Spring Boot 3.5）的应用必须在切换构件的同时升级到 Spring Boot 4.1 和

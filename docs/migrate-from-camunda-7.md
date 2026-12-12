@@ -46,9 +46,14 @@ start on an older schema and names the scripts to run.
    [Mixed operation](#mixed-operation-with-camunda-7-nodes)).
 
 Spring Boot starter / Tomcat / WildFly: replace the `org.camunda.bpm:camunda-*` artifacts with
-the matching `dev.fasti.platform:fasti-*` ones and keep `camunda.bpm.*`, `bpm-platform.xml` and
+the matching `fasti-*` ones and keep `camunda.bpm.*`, `bpm-platform.xml` and
 the `org.camunda.bpm.*` packages. Do not keep both engine jars on the classpath; Fasti then refuses to start (for the limits of this check see "Startup check" in
 [embedding.md](embedding.md#startup-check)).
+
+The groupIds are under `dev.fasti.platform`, for example
+`dev.fasti.platform:fasti-bom` and
+`dev.fasti.platform.springboot:fasti-bpm-spring-boot-starter`.
+The artifacts are on Maven Central from `1.3.3`; see [embedding.md](embedding.md) for the mapping.
 
 > **Spring Boot starter:** Fasti runs on **Spring Boot 4.1** and needs **Java 17 or later**.
 > Applications on the Camunda 7.24 starter (Spring Boot 3.5) must move to Spring Boot 4.1 and
